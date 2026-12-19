@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오사카 가족여행 12/22–26</title>
+<meta name="description" content="오사카·고베·교토 4박 5일 가족여행 일정, 지도, 할 일, 준비물, 체크리스트">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#6b1d2a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236b1d2a'/%3E%3Cpath d='M6 11h20M8 11v15M24 11v15M7 16h18' stroke='%23ff5a3c' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">4박 5일 · 가족 4명 · 숙소 히가시우메다</p>
+    <h1>오사카 가족여행 12/22–26</h1>
+    <p class="dday" id="dday">&nbsp;</p>
+    <div class="frame">
+      <p><b>큰 틀은 확정:</b> 12/22 고베, 12/23 교토 당일치기, 12/24–26 오사카.</p>
+      <p><b>세부 시간표는 아직 초안</b>이라 바뀔 수 있어요. 식당·디저트는 모두 후보예요.</p>
+      <p class="fl">가는 편 KE729 12/22 07:20 인천 → 09:15 간사이 · 오는 편 KE2122 12/26 20:20 간사이 → 22:25 인천</p>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" id="nav">
+  <a href="#now">지금 알림</a><a href="#plan">지도·일정</a><a href="#near">내 근처</a><a href="#todo">할 일</a><a href="#pack">준비물</a><a href="#check">체크할 것</a><a href="#shop">쇼핑·후보</a><a href="#cost">교통비</a><a href="#src">출처</a>
+</nav>
+
+<main>
+<section class="band now" id="now">
+  <div class="wrap">
+    <h2>지금 알림</h2>
+    <div id="nowList"></div>
+    <div class="row btns">
+      <button id="notifBtn" type="button">이 기기에서 알림 받기</button>
+      <a class="btn ghost" href="reminders.ics" id="icsBtn">휴대폰 캘린더에 알림 넣기 (.ics)</a>
+    </div>
+    <p class="small">페이지 알림은 이 페이지를 열어 둔 동안만 떠요. 화면을 꺼도 알림을 받으려면 캘린더 파일을 한 번 넣어 두세요(할 일 17개와 일정 알림 12개, 각 시간에 알림).</p>
+  </div>
+</section>
+
+<section class="band plan" id="plan">
+  <div class="wrap">
+    <h2>지도와 날짜별 일정</h2>
+    <div class="chips" id="chips" role="tablist"></div>
+    <div class="planGrid">
+      <div id="map" aria-label="일정 지도"></div>
+      <div id="dayList"></div>
+    </div>
+    <p class="small">점을 누르면 이름이 뜨고, 일정의 장소 이름을 누르면 구글 지도로 열려요. 전체 후보 지도는 <a href="https://www.google.com/maps/d/u/0/edit?mid=1-6PJ8wR4VY8t6tv7pVXKmaGLUAXhmbs">구글 마이맵</a>(본인 계정에서만 열림).</p>
+  </div>
+</section>
+
+<section class="band near" id="near">
+  <div class="wrap">
+    <h2>내 근처 500m 안의 등록 장소</h2>
+    <p>일정 장소와 마이맵 카페·디저트 후보 57곳이 들어 있어요. 위치를 켜면 그중 500m 안에 있는 곳을 가까운 순으로 보여 주고, 새로 들어오면 알려 줘요. 위치는 이 휴대폰 안에서만 계산하고 어디에도 보내지 않아요.</p>
+    <div class="row btns">
+      <button id="geoBtn" type="button">내 위치 켜기</button>
+      <label class="btn ghost" for="kmlFile">구글 마이맵 장소 불러오기 (KML)</label>
+      <input type="file" id="kmlFile" accept=".kml,.kmz,application/vnd.google-earth.kml+xml" hidden>
+    </div>
+    <p class="small" id="geoState">등록 장소 <span id="placeCount">0</span>곳 · 위치 꺼짐</p>
+    <div id="nearList"></div>
+    <details class="small">
+      <summary>마이맵에 새로 추가한 핀 넣는 방법</summary>
+      <p>PC에서 구글 마이맵을 열고 지도 제목 옆 점 세 개 메뉴 → 「KML/KMZ로 내보내기」 → 「KML로 내보내기」에 체크하고 다운로드해요. 그 파일을 휴대폰으로 옮겨 위 「구글 마이맵 장소 불러오기」로 고르면 이 기기에 저장돼요.</p>
+    </details>
+  </div>
+</section>
+
+<section class="band todo" id="todo">
+  <div class="wrap">
+    <h2>해야 할 일</h2>
+    <p class="small" id="todoCount"></p>
+    <ol id="todoList" class="todos"></ol>
+  </div>
+</section>
+
+<section class="band pack" id="pack">
+  <div class="wrap">
+    <h2>준비물</h2>
+    <div id="packList" class="packGrid"></div>
+  </div>
+</section>
+
+<section class="band check" id="check">
+  <div class="wrap">
+    <h2>체크할 것</h2>
+    <ul id="checkList" class="checks"></ul>
+  </div>
+</section>
+
+<section class="band shop" id="shop">
+  <div class="wrap two">
+    <div><h2>꼭 살 것</h2><ul id="shopList" class="ticks"></ul></div>
+    <div><h2>카페·디저트 후보</h2><p class="small">동선에 맞으면 들르는 곳이에요. 일정에 고정하지 않아요.</p><ul id="cafeList" class="plain"></ul></div>
+  </div>
+</section>
+
+<section class="band cost" id="cost">
+  <div class="wrap">
+    <h2>교통비 4명 약 ¥34,200</h2>
+    <p class="small">어른 요금 기준. 주유패스 없이 ICOCA로 다니는 계산이에요.</p>
+    <div id="costBars"></div>
+  </div>
+</section>
+
+<section class="band src" id="src">
+  <div class="wrap">
+    <h2>공식 출처</h2>
+    <ul id="srcList" class="plain cols"></ul>
+    <p class="small">체크 표시는 이 기기에만 저장돼요. 마지막 정리 <span id="upd"></span>.</p>
+  </div>
+</section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
