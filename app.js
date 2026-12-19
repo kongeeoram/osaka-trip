@@ -130,6 +130,19 @@ function markRows() {
   if (cur && ymd(now) === cur.dataset.at.slice(0, 10)) { cur.classList.remove('past'); cur.classList.add('cur'); }
 }
 
+/* ---------- 한눈에 보기 ---------- */
+function renderOv() {
+  const by = { train: '전철', subway: '지하철', bus: '버스', tram: '노면전차' };
+  $('ovBody').innerHTML = D.days.map(d => {
+    const stars = d.items.filter(i => i.star).map(i => esc(i.p.replace(/ \(.*\)/, ''))).join(', ');
+    const mv = [...new Set(d.items.filter(i => i.mv && i.mv.fare).map(i => i.mv.line.replace(/ \(.*\)/, '')))].map(esc).join(', ');
+    return `<tr data-k="${d.d}" style="--c:${d.color}"><td><b>${esc(d.label)}</b></td><td><b class="where">${esc(d.title)}</b></td><td>${stars}</td><td>${mv}</td><td class="num2">${yen(dayFare(d))}</td></tr>`;
+  }).join('');
+  const tf = D.days.reduce((a, d) => a + dayFare(d), 0), left = D.todos.filter(t => !done[t.id]).length;
+  $('ovFoot').textContent = `숙소 4박 히가시우메다 · 가는 편 KE729 12/22 07:20 · 오는 편 KE2122 12/26 20:20 · 교통비 합계 ${yen(tf)} · 남은 할 일 ${left}개 · 줄을 누르면 그날 탭이 열려요`;
+}
+$('ovBody').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (tr && D) { select(tr.dataset.k); $('plan').scrollIntoView(); } });
+
 /* ---------- 날짜 탭 패널 ---------- */
 function renderPanel(k) {
   const el = $('dayPanel');
@@ -267,13 +280,13 @@ function init(data) {
   $('chips').innerHTML = `<button type="button" role="tab" data-k="all">전체</button>` + D.days.map(d => `<button type="button" role="tab" data-k="${d.d}" style="--c:${d.color}">${esc(d.label)} ${esc(d.title)}</button>`).join('');
   $('checkList').innerHTML = D.checks.map(c => `<li>${esc(c.t)}${c.s ? `<p class="s">${esc(c.s)}</p>` : ''}${c.u ? `<p class="s"><a href="${esc(c.u)}" target="_blank" rel="noopener">공식 페이지</a></p>` : ''}</li>`).join('');
   $('cafeList').innerHTML = D.cafes.map(c => `<li>${esc(c)}</li>`).join('');
-  try { renderCost(); renderSpend(); } catch (e) { console.error(e); }
+  try { renderCost(); renderSpend(); renderOv(); } catch (e) { console.error(e); }
   $('srcList').innerHTML = D.sources.map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('');
   const safe = f => { try { f(); } catch (e) { console.error(e); } };
   safe(renderTodos); safe(renderPack); safe(buildMap); safe(allPlaces);
   const today = ymd(new Date());
   const trip = D.days.some(d => d.d === today);
-  if (trip) { const p = $('plan'); p.parentNode.insertBefore(p, $('now')); }
+  if (trip) { const p = $('plan'); p.parentNode.insertBefore(p, $('ov')); }
   select(trip ? today : load('ot.sel', D.days[0].d));
   tick();
   setInterval(tick, 30000);
@@ -291,7 +304,7 @@ document.addEventListener('change', e => {
     done[c.dataset.id] = c.checked; save('ot.done', done);
     c.closest('li').classList.toggle('done', c.checked);
     c.closest('label')?.classList.toggle('done', c.checked);
-    if (c.dataset.id.startsWith('t')) { renderTodos(); renderNow(); renderPanel(sel); }
+    if (c.dataset.id.startsWith('t')) { renderTodos(); renderNow(); renderPanel(sel); renderOv(); }
   }
 });
 document.addEventListener('click', async e => {

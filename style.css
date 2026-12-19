@@ -147,3 +147,15 @@ button,.btn{border-radius:999px}
 .route li{cursor:pointer}
 .route li:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 input[type=checkbox]{flex:none}
+
+.ovt{width:100%;border-collapse:separate;border-spacing:0 8px}
+.ovt th{text-align:left;font-size:14px;color:var(--mute);font-weight:600;padding:0 12px}
+.ovt td{background:var(--card);padding:12px;border-top:2px solid var(--c);border-bottom:2px solid var(--c);vertical-align:top}
+.ovt td:first-child{border-left:2px solid var(--c);border-radius:16px 0 0 16px}
+.ovt td:last-child{border-right:2px solid var(--c);border-radius:0 16px 16px 0}
+.ovt tr[data-k]{cursor:pointer}
+.ovt .where{font:400 22px/1.1 Jua,sans-serif;color:var(--c)}
+.ovt .num2{font-weight:600;white-space:nowrap;text-align:right}
+@media(max-width:600px){.ovt{border-spacing:0}.ovt tr{display:grid;margin:0 0 10px;border:2px solid var(--c);border-radius:16px;background:var(--card);padding:10px 12px}.ovt td,.ovt td:first-child,.ovt td:last-child{border:0;border-radius:0;background:none;text-align:start}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid}.stack td{display:flow-root;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:13px}}
+@media(min-width:601px){.ovt td:nth-child(-n+2){white-space:nowrap}.ovt th:last-child{text-align:right;white-space:nowrap}}

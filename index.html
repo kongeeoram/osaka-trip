@@ -11,7 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="style.css?v=20261220f">
+<link rel="stylesheet" href="style.css?v=20261220h">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="hero">
@@ -91,10 +92,18 @@
 </div></div>
 
 <nav class="scroll" id="nav">
-  <a href="#now">지금 알림</a><a href="#plan">지도·일정</a><a href="#near">내 근처</a><a href="#todo">할 일</a><a href="#pack">준비물</a><a href="#check">체크할 것</a><a href="#shop">쇼핑·후보</a><a href="#cost">교통비·쓴 돈</a><a href="#src">출처</a>
+  <a href="#ov">한눈에</a><a href="#now">지금 알림</a><a href="#plan">지도·일정</a><a href="#near">내 근처</a><a href="#todo">할 일</a><a href="#pack">준비물</a><a href="#check">체크할 것</a><a href="#shop">쇼핑·후보</a><a href="#cost">교통비·쓴 돈</a><a href="#src">출처</a>
 </nav>
 
 <main>
+<section class="band ov" id="ov">
+  <div class="wrap">
+    <h2>한눈에 보기</h2>
+    <table class="stack ovt"><thead><tr><th>날짜</th><th>어디</th><th>꼭 갈 곳</th><th>이동</th><th>교통비 (4명)</th></tr></thead><tbody id="ovBody"></tbody></table>
+    <p class="small" id="ovFoot"></p>
+  </div>
+</section>
+
 <section class="band now" id="now">
   <div class="wrap">
     <h2>지금 알림</h2>
@@ -196,6 +205,6 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="app.js?v=20261220f"></script>
+<script src="app.js?v=20261220h"></script>
 </body>
 </html>
