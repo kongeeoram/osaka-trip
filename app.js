@@ -246,11 +246,10 @@ function init(data) {
   $('chips').innerHTML = `<button type="button" role="tab" data-k="all">전체</button>` + D.days.map(d => `<button type="button" role="tab" data-k="${d.d}" style="--c:${d.color}">${esc(d.label)} ${esc(d.title)}</button>`).join('');
   $('checkList').innerHTML = D.checks.map(c => `<li>${esc(c.t)}${c.s ? `<p class="s">${esc(c.s)}</p>` : ''}${c.u ? `<p class="s"><a href="${esc(c.u)}" target="_blank" rel="noopener">공식 페이지</a></p>` : ''}</li>`).join('');
   $('cafeList').innerHTML = D.cafes.map(c => `<li>${esc(c)}</li>`).join('');
-  renderCost(); renderSpend();
+  try { renderCost(); renderSpend(); } catch (e) { console.error(e); }
   $('srcList').innerHTML = D.sources.map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('');
-  renderTodos(); renderPack();
-  buildMap();
-  allPlaces();
+  const safe = f => { try { f(); } catch (e) { console.error(e); } };
+  safe(renderTodos); safe(renderPack); safe(buildMap); safe(allPlaces);
   const today = ymd(new Date());
   select(D.days.some(d => d.d === today) ? today : load('ot.sel', D.days[0].d));
   tick();
@@ -285,5 +284,7 @@ $('candT').addEventListener('change', e => { if (map) e.target.checked ? placeLa
 $('meBtn').addEventListener('click', () => { if (!me) { startGeo(); return; } if (map) map.setView(me, 16); });
 $('kmlFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importKml(f); e.target.value = ''; });
 
-fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(init).catch(() => { $('nowList').textContent = '데이터를 불러오지 못했어요. 새로고침해 주세요.'; });
+fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(d => { try { init(d); } catch (e) { console.error(e); toast('일부 화면을 그리지 못했어요: ' + e.message); } })
+  .catch(e => { $('nowList').textContent = '데이터를 불러오지 못했어요. 새로고침해 주세요. (' + e.message + ')'; });
 }
