@@ -73,9 +73,7 @@ const hotelIcon = L => L.divIcon({ className: 'pin', html: '<span class="pinb ho
 function buildMap() {
   if (!window.L) { $('map').innerHTML = '<p style="padding:16px">지도를 불러오지 못했어요. 인터넷 연결을 확인하세요.</p>'; return; }
   map = L.map('map', { scrollWheelZoom: true, tap: true }).setView([34.75, 135.45], 9);
-  let bad = 0;
-  const tiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 20, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(map);
-  tiles.on('tileerror', () => { if (++bad === 4) { tiles.remove(); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map).on('tileerror', () => { $('mapNote').hidden = false; }); } });
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map).on('tileerror', () => { $('mapNote').hidden = false; });
   L.marker([34.70326, 135.50544], { icon: hotelIcon(L), zIndexOffset: 1000, title: '숙소' }).bindPopup(`<b>숙소</b><br>Apartment Hotel 11 Higashi Umeda<br><a href="${gmap('Apartment Hotel 11 Higashi Umeda')}" target="_blank" rel="noopener">구글 지도에서 열기</a>`).addTo(map);
   map.on('zoomend', () => $('map').classList.toggle('zin', map.getZoom() >= 14));
   D.days.forEach(d => {
