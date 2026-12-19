@@ -68,11 +68,16 @@ function tick() {
 }
 
 /* ---------- 지도·일정 ---------- */
-function icon(n, c) { return L.divIcon({ className: '', html: `<span class="num" style="background:${c}">${n}</span>`, iconSize: [24, 24], iconAnchor: [12, 12] }); }
+function icon(n, c) { return L.divIcon({ className: 'pin', html: `<span class="pinb" style="background:${c}"><span>${n}</span></span>`, iconSize: [30, 38], iconAnchor: [15, 36], popupAnchor: [0, -32] }); }
+const hotelIcon = L => L.divIcon({ className: 'pin', html: '<span class="pinb hotel"><span>숙</span></span>', iconSize: [34, 42], iconAnchor: [17, 40], popupAnchor: [0, -36] });
 function buildMap() {
   if (!window.L) { $('map').innerHTML = '<p style="padding:16px">지도를 불러오지 못했어요. 인터넷 연결을 확인하세요.</p>'; return; }
-  map = L.map('map', { scrollWheelZoom: false }).setView([34.75, 135.45], 9);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+  map = L.map('map', { scrollWheelZoom: true, tap: true }).setView([34.75, 135.45], 9);
+  let bad = 0;
+  const tiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 20, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(map);
+  tiles.on('tileerror', () => { if (++bad === 4) { tiles.remove(); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map).on('tileerror', () => { $('mapNote').hidden = false; }); } });
+  L.marker([34.70326, 135.50544], { icon: hotelIcon(L), zIndexOffset: 1000, title: '숙소' }).bindPopup(`<b>숙소</b><br>Apartment Hotel 11 Higashi Umeda<br><a href="${gmap('Apartment Hotel 11 Higashi Umeda')}" target="_blank" rel="noopener">구글 지도에서 열기</a>`).addTo(map);
+  map.on('zoomend', () => $('map').classList.toggle('zin', map.getZoom() >= 14));
   D.days.forEach(d => {
     const g = L.layerGroup(); let n = 0; const pts = []; const seen = new Set();
     d.items.forEach(it => {
@@ -80,18 +85,19 @@ function buildMap() {
       const k = it.at.join();
       if (seen.has(k)) return; seen.add(k);
       n++; pts.push(it.at);
-      L.marker(it.at, { icon: icon(n, d.color), title: it.p }).bindPopup(`<b>${esc(d.label)} ${esc(it.t)}</b><br>${esc(it.p)}<br><a href="${gmap(it.q || it.p)}" target="_blank" rel="noopener">구글 지도에서 열기</a>`).addTo(g);
+      L.marker(it.at, { icon: icon(n, d.color), title: it.p }).bindTooltip(esc(it.p), { permanent: true, direction: 'right', offset: [12, -20], className: 'lbl' }).bindPopup(`<b>${esc(d.label)} ${esc(it.t)}</b><br>${esc(it.p)}<br><a href="${gmap(it.q || it.p)}" target="_blank" rel="noopener">구글 지도에서 열기</a>`).addTo(g);
     });
-    L.polyline(pts, { color: d.color, weight: 3, dashArray: '6 6', opacity: .8 }).addTo(g);
+    L.polyline(pts, { color: d.color, weight: 4, opacity: .55, lineJoin: 'round' }).addTo(g);
     layers[d.d] = { g, pts };
   });
-  placeLayer = L.layerGroup().addTo(map);
+  placeLayer = L.layerGroup();
+  if ($('candT').checked) placeLayer.addTo(map);
   drawPlaces();
 }
 function drawPlaces() {
   if (!placeLayer) return;
   placeLayer.clearLayers();
-  allPlaces().filter(p => p.cand).forEach(p => L.circleMarker(p.at, { radius: 6, color: '#fff', weight: 2, fillColor: '#f06595', fillOpacity: 1 }).bindPopup(`<b>${esc(p.n)}</b><br>${esc(p.k)} 후보${p.m ? '<br>' + esc(p.m) : ''}<br><a href="${gmap(p.n)}" target="_blank" rel="noopener">구글 지도에서 열기</a>`).addTo(placeLayer));
+  allPlaces().filter(p => p.cand).forEach(p => L.circleMarker(p.at, { radius: 5, color: '#fff', weight: 1.5, fillColor: '#f06595', fillOpacity: .9 }).bindPopup(`<b>${esc(p.n)}</b><br>${esc(p.k)} 후보${p.m ? '<br>' + esc(p.m) : ''}<br><a href="${gmap(p.n)}" target="_blank" rel="noopener">구글 지도에서 열기</a>`).addTo(placeLayer));
 }
 function select(k) {
   sel = k;
@@ -99,7 +105,7 @@ function select(k) {
   if (map) {
     Object.entries(layers).forEach(([d, l]) => (k === 'all' || k === d) ? l.g.addTo(map) : l.g.remove());
     const pts = k === 'all' ? Object.values(layers).flatMap(l => l.pts) : layers[k].pts;
-    if (pts.length) map.fitBounds(pts, { padding: [24, 24], maxZoom: 15 });
+    if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 16 });
   }
   const days = k === 'all' ? D.days : D.days.filter(d => d.d === k);
   $('dayList').innerHTML = days.map(d => {
@@ -226,7 +232,7 @@ function init(data) {
   buildMap();
   allPlaces();
   const today = ymd(new Date());
-  select(D.days.some(d => d.d === today) ? today : load('ot.sel', 'all'));
+  select(D.days.some(d => d.d === today) ? today : load('ot.sel', D.days[0].d));
   tick();
   setInterval(tick, 30000);
   if ('Notification' in window && Notification.permission === 'granted') $('notifBtn').textContent = '이 기기 알림 켜짐';
@@ -255,6 +261,8 @@ $('notifBtn').addEventListener('click', async () => {
   else toast('알림이 허용되지 않았어요. 브라우저 설정에서 허용할 수 있어요.');
 });
 $('geoBtn').addEventListener('click', startGeo);
+$('candT').addEventListener('change', e => { if (map) e.target.checked ? placeLayer.addTo(map) : placeLayer.remove(); });
+$('meBtn').addEventListener('click', () => { if (!me) { startGeo(); return; } if (map) map.setView(me, 16); });
 $('kmlFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importKml(f); e.target.value = ''; });
 
 fetch('data.json', { cache: 'no-cache' }).then(r => r.json()).then(init).catch(() => { $('nowList').textContent = '데이터를 불러오지 못했어요. 새로고침해 주세요.'; });
