@@ -9,23 +9,86 @@
 <meta name="theme-color" content="#1f4fb4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f4fb4'/%3E%3Cpath d='M6 11h20M8 11v15M24 11v15M7 16h18' stroke='%23ff7a59' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="style.css?v=20261220b">
+<link rel="stylesheet" href="style.css?v=20261220d">
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
-    <p class="kicker">4박 5일 · 가족 4명 · 숙소 히가시우메다</p>
-    <h1>오사카 가족여행 12/22–26</h1>
-    <p class="dday" id="dday">&nbsp;</p>
-    <div class="frame">
-      <p><b>큰 틀은 확정:</b> 12/22 고베, 12/23 교토 당일치기, 12/24–26 오사카.</p>
-      <p><b>세부 시간표는 아직 초안</b>이라 바뀔 수 있어요. 식당·디저트는 모두 후보예요.</p>
-      <p class="fl">가는 편 KE729 12/22 07:20 인천 → 09:15 간사이 · 오는 편 KE2122 12/26 20:20 간사이 → 22:25 인천</p>
-    </div>
+    <p class="kicker">4박 5일 · 우리 가족 4명</p>
+    <h1>오사카 가족여행<br>12/22–26</h1>
+    <p class="dday"><span id="dday">&nbsp;</span></p>
+    <ol class="route">
+      <li style="--c:#d6336c"><b>12/22</b>고베</li><li style="--c:#1c7ed6"><b>12/23</b>교토</li><li style="--c:#2b8a3e"><b>12/24</b>미나미</li><li style="--c:#e8590c"><b>12/25</b>오사카</li><li style="--c:#7048e8"><b>12/26</b>집으로</li>
+    </ol>
   </div>
+  <svg class="sky" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="wat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4d9e"/><stop offset="1" stop-color="#1b2f6b"/></linearGradient>
+  </defs>
+  <g fill="#fff" opacity=".85"><circle cx="80" cy="40" r="2"/><circle cx="260" cy="20" r="1.6"/><circle cx="470" cy="55" r="2"/><circle cx="700" cy="25" r="1.5"/><circle cx="920" cy="50" r="2"/><circle cx="1120" cy="30" r="1.6"/><circle cx="1010" cy="90" r="1.4"/><circle cx="380" cy="100" r="1.3"/></g>
+  <circle cx="1080" cy="70" r="26" fill="#fff4c7"/><circle cx="1092" cy="62" r="24" fill="#4d7fe0" opacity=".9"/>
+  <path d="M0 230 Q150 205 300 222 T620 214 T900 220 T1200 210 V300 H0Z" fill="#3a5fbf" opacity=".55"/>
+  <!-- ferris wheel -->
+  <g transform="translate(150 150)">
+    <path d="M-34 105 L0 0 L34 105" stroke="#f4f6ff" stroke-width="6" fill="none"/>
+    <circle r="82" fill="none" stroke="#ffd23f" stroke-width="5"/>
+    <circle r="70" fill="none" stroke="#ffffff" stroke-width="2" opacity=".7"/>
+    <g stroke="#ffffff" stroke-width="2" opacity=".75"><path d="M-82 0H82M0-82V82M-58-58L58 58M58-58L-58 58"/></g>
+    <g fill="#ff7a59"><circle cx="0" cy="-82" r="8"/><circle cx="82" cy="0" r="8"/><circle cx="0" cy="82" r="8"/><circle cx="-82" cy="0" r="8"/></g>
+    <g fill="#5fd0c3"><circle cx="58" cy="-58" r="7"/><circle cx="58" cy="58" r="7"/><circle cx="-58" cy="58" r="7"/><circle cx="-58" cy="-58" r="7"/></g>
+    <circle r="9" fill="#ffd23f"/>
+  </g>
+  <!-- kobe port tower -->
+  <g transform="translate(330 0)">
+    <path d="M-30 262 C-8 200 -8 140 -26 72 L26 72 C8 140 8 200 30 262Z" fill="#e8413c"/>
+    <path d="M-30 262 C-8 200 -8 140 -26 72 L-12 72 C-2 140 -2 200 -8 262Z" fill="#ff6b5e"/>
+    <rect x="-30" y="58" width="60" height="16" rx="4" fill="#f9f1e7"/>
+    <rect x="-4" y="36" width="8" height="22" fill="#f9f1e7"/>
+    <circle cy="34" r="4" fill="#ffd23f"/>
+  </g>
+  <!-- osaka castle -->
+  <g transform="translate(600 0)">
+    <path d="M-120 268 L-100 214 H100 L120 268Z" fill="#7c8aa8"/>
+    <path d="M-100 214 H100 L120 268 H95 L80 214Z" fill="#65728f"/>
+    <rect x="-80" y="176" width="160" height="40" fill="#fbfbf7"/>
+    <path d="M-104 180 Q0 160 104 180 L90 166 H-90Z" fill="#2f8f83"/>
+    <rect x="-60" y="138" width="120" height="32" fill="#fbfbf7"/>
+    <path d="M-80 142 Q0 124 80 142 L68 128 H-68Z" fill="#2f8f83"/>
+    <rect x="-42" y="102" width="84" height="30" fill="#fbfbf7"/>
+    <path d="M-60 106 Q0 90 60 106 L50 92 H-50Z" fill="#2f8f83"/>
+    <rect x="-26" y="70" width="52" height="26" fill="#fbfbf7"/>
+    <path d="M-44 74 Q0 58 44 74 L30 56 H-30Z" fill="#2f8f83"/>
+    <g fill="#ffd23f"><path d="M-30 56 l-8-10 8 4Z"/><path d="M30 56 l8-10-8 4Z"/><rect x="-6" y="182" width="12" height="12" rx="2"/></g>
+    <g fill="#1b2f6b"><rect x="-60" y="188" width="10" height="14"/><rect x="-30" y="188" width="10" height="14"/><rect x="20" y="188" width="10" height="14"/><rect x="50" y="188" width="10" height="14"/><rect x="-40" y="148" width="9" height="12"/><rect x="31" y="148" width="9" height="12"/><rect x="-20" y="110" width="8" height="11"/><rect x="12" y="110" width="8" height="11"/></g>
+  </g>
+  <!-- torii -->
+  <g transform="translate(860 0)" fill="#ff5a3c">
+    <path d="M-92 140 Q0 122 92 140 L96 128 Q0 108 -96 128Z" fill="#1b2f6b"/>
+    <path d="M-86 146 Q0 130 86 146 V158 Q0 142 -86 158Z"/>
+    <rect x="-72" y="174" width="144" height="12" rx="2"/>
+    <rect x="-62" y="150" width="14" height="118" rx="3"/>
+    <rect x="48" y="150" width="14" height="118" rx="3"/>
+    <rect x="-5" y="158" width="10" height="18" fill="#1b2f6b"/>
+  </g>
+  <!-- tsutenkaku -->
+  <g transform="translate(1040 0)">
+    <path d="M-34 268 L-14 120 H14 L34 268 H18 L0 200 L-18 268Z" fill="#d6dcf0"/>
+    <rect x="-24" y="96" width="48" height="28" rx="4" fill="#d6dcf0"/>
+    <rect x="-24" y="104" width="48" height="8" fill="#5fd0c3"/>
+    <rect x="-4" y="60" width="8" height="38" fill="#d6dcf0"/>
+    <circle cy="56" r="5" fill="#ff7a59"/>
+    <circle cy="150" r="10" fill="#fff4c7" stroke="#1b2f6b" stroke-width="2"/>
+  </g>
+  <path d="M0 262 Q300 250 600 262 T1200 258 V300 H0Z" fill="url(#wat)"/>
+  <g stroke="#9fb7ff" stroke-width="3" stroke-linecap="round" opacity=".6"><path d="M90 282h40M260 288h30M480 280h50M760 286h36M980 281h44M1130 289h30"/></g>
+</svg>
 </header>
+<div class="band info"><div class="wrap frame">
+  <p><b>큰 틀은 확정:</b> 12/22 고베, 12/23 교토 당일치기, 12/24–26 오사카. <b>세부 시간표는 아직 초안</b>이라 바뀔 수 있어요. 식당·디저트는 모두 후보예요.</p>
+  <p class="fl">가는 편 KE729 12/22 07:20 인천 → 09:15 간사이 · 오는 편 KE2122 12/26 20:20 간사이 → 22:25 인천 · 숙소 히가시우메다</p>
+</div></div>
 
 <nav class="scroll" id="nav">
   <a href="#now">지금 알림</a><a href="#plan">지도·일정</a><a href="#near">내 근처</a><a href="#todo">할 일</a><a href="#pack">준비물</a><a href="#check">체크할 것</a><a href="#shop">쇼핑·후보</a><a href="#cost">교통비·쓴 돈</a><a href="#src">출처</a>
@@ -132,6 +195,6 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="app.js?v=20261220b"></script>
+<script src="app.js?v=20261220d"></script>
 </body>
 </html>

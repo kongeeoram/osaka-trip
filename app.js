@@ -44,7 +44,7 @@ function renderNow() {
   if (cur) out.unshift(['soon', '지금 일정', { t: cur.p, n: cur.m, due: J(cur.d + 'T' + cur.t) }]);
   $('nowList').innerHTML = out.length ? out.map(([c, tag, e]) => `<div class="alert ${c === 'late' ? 'late' : c === 'soon' ? 'soon' : ''}"><span class="tag">${tag}</span><div><p>${esc(e.t)}</p><p class="when">${fmt(e.due)}${e.kind === 'todo' ? ' 까지' : ''}${e.n ? ' · ' + esc(e.n) : ''}</p></div></div>`).join('') : '<p>남은 알림이 없어요. 즐거운 여행 되세요!</p>';
   const left = Math.ceil((J('2026-12-22T00:00') - now) / 864e5);
-  $('dday').textContent = left > 0 ? `출발까지 D-${left}` : now < J('2026-12-27T00:00') ? `여행 ${Math.floor((now - J('2026-12-22T00:00')) / 864e5) + 1}일째` : '여행 끝! 다녀오셨어요';
+  $('dday').textContent = left > 0 ? `출발까지 D-${left}!` : now < J('2026-12-27T00:00') ? `여행 ${Math.floor((now - J('2026-12-22T00:00')) / 864e5) + 1}일째` : '여행 끝! 다녀오셨어요';
 }
 function curItem(now) {
   const day = D.days.find(d => d.d === ymd(now));
