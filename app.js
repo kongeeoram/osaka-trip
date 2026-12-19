@@ -13,7 +13,7 @@ const walkTo = (from, to) => `https://www.google.com/maps/dir/?api=1&origin=${fr
 let toastT;
 const toast = msg => { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 4000); };
 
-let D, map, layers = {}, placeLayer, meMarker, meCircle, sel = 'all', me = null;
+let D, map, layers = {}, meMarker, sel = 'all', me = null;
 const done = load('ot.done', {});
 const fired = load('ot.fired', {});
 
@@ -67,48 +67,171 @@ function tick() {
   markRows();
 }
 
-/* ---------- 지도·일정 ---------- */
-function icon(n, c) { return L.divIcon({ className: 'pin', html: `<span class="pinb" style="background:${c}"><span>${n}</span></span>`, iconSize: [30, 38], iconAnchor: [15, 36], popupAnchor: [0, -32] }); }
-const hotelIcon = L => L.divIcon({ className: 'pin', html: '<span class="pinb hotel"><span>숙</span></span>', iconSize: [34, 42], iconAnchor: [17, 40], popupAnchor: [0, -36] });
+/* ---------- 지도·일정 (MapLibre + OpenFreeMap, 한국어 지명) ---------- */
+const ll = a => [a[1], a[0]];
+let styleReady = false;
+const popup = html => new maplibregl.Popup({ offset: 30, maxWidth: '260px' }).setHTML(html);
+function pinEl(html, label) {
+  const el = document.createElement('div');
+  el.className = 'pin';
+  el.innerHTML = html + (label ? `<span class="lbl">${esc(label)}</span>` : '');
+  return el;
+}
+
+/* ---------- 일본 지명 로마자 → 한글 (일본어 표기법 기준) ---------- */
+const KO_W = { station: '역', river: '강', street: '', avenue: '', dori: '도리', bridge: '다리', park: '공원', shrine: '신사', temple: '절', castle: '성', 'department store': '백화점', line: '선', loop: '순환선', expressway: '고속도로', port: '항', tower: '타워', island: '섬', bay: '만', hospital: '병원', 'elementary school': '초등학교', 'junior high school': '중학교', 'high school': '고등학교', school: '학교', university: '대학', museum: '박물관', market: '시장', 'shopping street': '상점가', arcade: '상점가', airport: '공항', mount: '산', mountain: '산', pond: '연못', garden: '정원', gardens: '정원', hotel: '호텔', building: '빌딩', hall: '홀', center: '센터', square: '광장', canal: '운하', city: '시', ward: '구', town: '정', village: '촌', prefecture: '현', exit: '출구', north: '북', south: '남', east: '동', west: '서', 'national highway route': '국도', route: '', tunnel: '터널', mall: '몰', zoo: '동물원', aquarium: '수족관', stadium: '경기장', library: '도서관', office: '사무소', 'post office': '우체국', police: '경찰', 'police box': '파출소', 'city hall': '시청', 'ward office': '구청', jr: 'JR', the: '', 'south gate': '남문', 'north gate': '북문', 'east gate': '동문', 'west gate': '서문', 'central gate': '중앙문', gate: '게이트', central: '중앙', front: '앞', plaza: '플라자', terminal: '터미널', 'bus stop': '정류장', bus: '버스', 'port tower': '포트타워', 'ferris wheel': '관람차', shopping: '쇼핑', 'sky building': '스카이빌딩', 'umeda sky building': '우메다 스카이빌딩', 'osaka castle': '오사카성', 'tsutenkaku': '쓰텐카쿠', 'dotonbori': '도톤보리', 'kuromon': '구로몬' };
+const KO_ON = { '': 11, k: 0, g: 0, s: 9, z: 12, t: 3, d: 3, n: 2, h: 18, b: 7, p: 17, m: 6, r: 5, w: 11, f: 18, j: 12, v: 7 };
+const KO_V = { a: 0, i: 20, u: 13, e: 5, o: 8 }, KO_YV = { a: 2, i: 20, u: 17, e: 5, o: 12 };
+const hs = (c, v, f = 0) => String.fromCharCode(0xAC00 + (c * 21 + v) * 28 + f);
+function roma2ko(w) {
+  w = w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[‐-]/g, "'");
+  const out = []; let i = 0;
+  const V = c => !!c && 'aiueo'.includes(c);
+  while (i < w.length) {
+    const first = !out.length, c = w[i];
+    if (c === "'") { i++; continue; }
+    if ((c === 'n' && !V(w[i + 1] || '') && w[i + 1] !== 'y') || (c === 'm' && 'bpm'.includes(w[i + 1] || '-'))) {
+      if (!out.length) return null; out[out.length - 1] += 4; i++; continue; // ㄴ 받침
+    }
+    if (c === w[i + 1] && !V(c) && c !== 'n' || (c === 't' && w.slice(i + 1, i + 3) === 'ch')) {
+      if (!out.length) return null; out[out.length - 1] += 19; i++; continue; // ㅅ 받침(촉음)
+    }
+    let on, y = false, sp = null;
+    const m = w.slice(i).match(/^(sh|ch|ts|[kgszdtnhbpmrwfjyv]?)(y?)([aiueo])/);
+    if (!m) return null;
+    let [all, cs, yy, v] = m; i += all.length;
+    if (cs === 'y') { on = 11; y = true; } else if (cs === 'sh') { on = 9; y = true; } else if (cs === 'ch') { on = first ? 12 : 14; y = true; }
+    else if (cs === 'ts') { on = 10; if (v === 'u') sp = 18; } else if (cs === 'j') { on = 12; y = true; }
+    else { on = KO_ON[cs]; if (on === undefined) return null; y = !!yy; if (!first && cs === 'k') on = 15; if (!first && cs === 't') on = 16; }
+    if (cs === 'j' || cs === 'ch') y = false; else if (cs === 'sh') y = v !== 'e' && v !== 'i';
+    let vv = sp ?? (y ? KO_YV[v] : KO_V[v]);
+    if ((cs === 's' || cs === 'z') && v === 'u') vv = 18;
+    if (cs === 'w') vv = v === 'a' ? 9 : KO_V[v];
+    if (cs === 'f' && v !== 'u') vv = { a: 9, i: 16, e: 15, o: 14 }[v];
+    out.push((on * 21 + vv) * 28);
+  }
+  return out.map(n => String.fromCharCode(0xAC00 + n)).join('');
+}
+function latin2ko(s) {
+  if (!s) return null;
+  let t = ' ' + s.replace(/[()（）,]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase() + ' ';
+  t = t.replace(/ national highway route (\d+) /g, ' 국도 $1호선 ').replace(/ (\d+)[ -]?ch[oō]me /g, ' $1초메 ').replace(/ ch[oō]me /g, ' 초메 ');
+  const ks = Object.keys(KO_W).sort((a, b) => b.length - a.length);
+  for (const k of ks) t = t.split(' ' + k + ' ').join(' \u0001' + KO_W[k] + ' ');
+  const words = t.trim().split(' ').filter(Boolean), res = [];
+  for (const wd of words) {
+    if (wd[0] === '\u0001') { const v = wd.slice(1); if (v) res.push(v); continue; }
+    if (/^[\d가-힣]+$/.test(wd)) { res.push(wd); continue; }
+    const m = wd.match(/^([a-zāīūēō'‐-]+)(\d*)$/); if (!m) return null;
+    const k = roma2ko(m[1]); if (!k) return null; res.push(k + m[2]);
+  }
+  const r = res.join(' ').replace(/ (역|강|선|다리|공원|신사|절|성|시|구|정|현|산|출구|상점가|시장)(?= |$)/g, '$1');
+  return /[가-힣]/.test(r) ? r : null;
+}
+const koDict = new Map(Object.entries(load('ot.ko3', {})));
+let koTimer = null, koSize = -1;
+function koExpr() {
+  const m = ['match', ['get', 'name']];
+  koDict.forEach((v, k) => m.push(k, v));
+  return koDict.size ? ['coalesce', ['get', 'name:ko'], m.concat([['get', 'name']])] : ['coalesce', ['get', 'name:ko'], ['get', 'name']];
+}
+function koApply() {
+  if (koDict.size === koSize) return; koSize = koDict.size;
+  const ex = koExpr();
+  for (const l of map.getStyle().layers) { const tf = l.layout && l.layout['text-field']; if (tf && JSON.stringify(tf).includes('name')) map.setLayoutProperty(l.id, 'text-field', ex); }
+}
+const koTried = new Set(koDict.keys());
+const KO_POI = /^(railway|bus|attraction|place_of_worship|museum|park|castle|zoo|aquarium|stadium|ferry_terminal|harbor)$/;
+function koScan() {
+  let add = 0;
+  for (const sl of ['place', 'transportation_name', 'poi', 'water_name', 'waterway', 'aerodrome_label', 'mountain_peak', 'park']) {
+    let fs = []; try { fs = map.querySourceFeatures('openmaptiles', { sourceLayer: sl }); } catch (e) { }
+    for (const f of fs) {
+      const p = f.properties; if (!p.name || p['name:ko'] || koTried.has(p.name)) continue;
+      koTried.add(p.name);
+      if (sl === 'poi' && !KO_POI.test(p.class || '')) continue;
+      if (/[가-힣]/.test(p.name)) continue;
+      const k = latin2ko(p['name:latin']) || latin2ko(p['name:en']);
+      if (k) { koDict.set(p.name, k); add++; }
+    }
+  }
+  if (add) {
+    if (koDict.size > 5000) [...koDict.keys()].slice(0, koDict.size - 5000).forEach(k => koDict.delete(k));
+    koApply(); try { save('ot.ko3', Object.fromEntries(koDict)); } catch (e) { }
+  }
+}
+function circlePoly(c, r) {
+  const pts = [];
+  for (let i = 0; i <= 64; i++) { const t = i / 64 * 2 * Math.PI; pts.push([c[1] + r / (111320 * Math.cos(c[0] * Math.PI / 180)) * Math.cos(t), c[0] + r / 110540 * Math.sin(t)]); }
+  return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [pts] } };
+}
 function buildMap() {
-  if (!window.L) { $('map').innerHTML = '<p style="padding:16px">지도를 불러오지 못했어요. 인터넷 연결을 확인하세요.</p>'; return; }
-  map = L.map('map', { scrollWheelZoom: true, tap: true }).setView([34.75, 135.45], 9);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map).on('tileerror', () => { $('mapNote').hidden = false; });
-  L.marker([34.70326, 135.50544], { icon: hotelIcon(L), zIndexOffset: 1000, title: '숙소' }).bindPopup(`<b>숙소</b><br>Apartment Hotel 11 Higashi Umeda<br><a href="${gmap('Apartment Hotel 11 Higashi Umeda')}" target="_blank" rel="noopener">구글 지도에서 열기</a>`).addTo(map);
-  map.on('zoomend', () => $('map').classList.toggle('zin', map.getZoom() >= 14));
+  if (!window.maplibregl) { $('map').innerHTML = '<p style="padding:16px">지도를 불러오지 못했어요. 인터넷 연결을 확인하세요.</p>'; return; }
+  map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [135.45, 34.75], zoom: 8, attributionControl: { compact: true }, localIdeographFontFamily: '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif' });
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
+  map.on('zoom', () => $('map').classList.toggle('zin', map.getZoom() >= 13.5));
+  map.on('error', e => { if (/tile|style|source/i.test(String(e?.error?.message || ''))) $('mapNote').hidden = false; });
+  new maplibregl.Marker({ element: pinEl('<span class="pinb hotel"><span>숙</span></span>'), anchor: 'bottom' }).setLngLat(ll([34.70326, 135.50544]))
+    .setPopup(popup(`<b>숙소</b><br>Apartment Hotel 11 Higashi Umeda<br><a href="${gmap('Apartment Hotel 11 Higashi Umeda')}" target="_blank" rel="noopener">구글 지도에서 열기</a>`)).addTo(map);
   D.days.forEach(d => {
-    const g = L.layerGroup(); let n = 0; const pts = []; const seen = new Set();
+    const mk = []; let n = 0; const pts = []; const seen = new Set();
     d.items.forEach(it => {
       if (!it.at) return;
       const k = it.at.join();
       if (seen.has(k)) return; seen.add(k);
       n++; pts.push(it.at);
-      L.marker(it.at, { icon: icon(n, d.color), title: it.p }).bindTooltip(esc(it.p), { permanent: true, direction: 'right', offset: [12, -20], className: 'lbl' }).bindPopup(`<b>${esc(d.label)} ${esc(it.t)}</b><br>${esc(it.p)}<br><a href="${gmap(it.q || it.p)}" target="_blank" rel="noopener">구글 지도에서 열기</a>`).addTo(g);
+      mk.push(new maplibregl.Marker({ element: pinEl(`<span class="pinb" style="background:${d.color}"><span>${n}</span></span>`, it.p), anchor: 'bottom' }).setLngLat(ll(it.at))
+        .setPopup(popup(`<b>${esc(d.label)} ${esc(it.t)}</b><br>${esc(it.p)}<br><a href="${gmap(it.q || it.p)}" target="_blank" rel="noopener">구글 지도에서 열기</a>`)));
     });
-    L.polyline(pts, { color: d.color, weight: 4, opacity: .55, lineJoin: 'round' }).addTo(g);
     const med = i => [...pts.map(p => p[i])].sort((a, b) => a - b)[pts.length >> 1];
     const c = [med(0), med(1)];
     const fit = pts.filter(p => dist(c, p) < 12000);
-    layers[d.d] = { g, pts, fit: fit.length >= 2 ? fit : pts };
+    layers[d.d] = { mk, pts, fit: fit.length >= 2 ? fit : pts, color: d.color };
   });
-  placeLayer = L.layerGroup();
-  if ($('candT').checked) placeLayer.addTo(map);
-  drawPlaces();
+  map.on('style.load', () => {
+    koSize = -1; koApply();
+    map.on('idle', () => { clearTimeout(koTimer); koTimer = setTimeout(koScan, 150); });
+    Object.entries(layers).forEach(([k, l]) => {
+      map.addSource('r' + k, { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: l.pts.map(ll) } } });
+      map.addLayer({ id: 'r' + k, type: 'line', source: 'r' + k, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': l.color, 'line-width': 4, 'line-opacity': .6 } });
+    });
+    map.addSource('cand', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'cand', type: 'circle', source: 'cand', layout: { visibility: $('candT').checked ? 'visible' : 'none' }, paint: { 'circle-radius': 6, 'circle-color': '#f06595', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+    map.on('click', 'cand', e => { const p = e.features[0].properties; popup(`<b>${esc(p.n)}</b><br>${esc(p.k)} 후보${p.m ? '<br>' + esc(p.m) : ''}<br><a href="${gmap(p.n)}" target="_blank" rel="noopener">구글 지도에서 열기</a>`).setLngLat(e.lngLat).addTo(map); });
+    map.on('mouseenter', 'cand', () => map.getCanvas().style.cursor = 'pointer');
+    map.on('mouseleave', 'cand', () => map.getCanvas().style.cursor = '');
+    map.addSource('me500', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'me500', type: 'fill', source: 'me500', paint: { 'fill-color': '#1971c2', 'fill-opacity': .08, 'fill-outline-color': '#1971c2' } });
+    styleReady = true;
+    drawPlaces(); showDay(sel); drawMe();
+  });
 }
 function drawPlaces() {
-  if (!placeLayer) return;
-  placeLayer.clearLayers();
-  allPlaces().filter(p => p.cand).forEach(p => L.circleMarker(p.at, { radius: 5, color: '#fff', weight: 1.5, fillColor: '#f06595', fillOpacity: .9 }).bindPopup(`<b>${esc(p.n)}</b><br>${esc(p.k)} 후보${p.m ? '<br>' + esc(p.m) : ''}<br><a href="${gmap(p.n)}" target="_blank" rel="noopener">구글 지도에서 열기</a>`).addTo(placeLayer));
+  if (!styleReady) return;
+  map.getSource('cand').setData({ type: 'FeatureCollection', features: allPlaces().filter(p => p.cand).map(p => ({ type: 'Feature', properties: { n: p.n, k: p.k, m: p.m || '' }, geometry: { type: 'Point', coordinates: ll(p.at) } })) });
+}
+function showDay(k) {
+  if (!map) return;
+  Object.entries(layers).forEach(([d, l]) => {
+    const on = k === 'all' || k === d;
+    l.mk.forEach(m => on ? m.addTo(map) : m.remove());
+    if (styleReady) map.setLayoutProperty('r' + d, 'visibility', on ? 'visible' : 'none');
+  });
+  const pts = k === 'all' ? Object.values(layers).flatMap(l => l.pts) : layers[k].fit;
+  map.resize();
+  if (pts.length) { const b = new maplibregl.LngLatBounds(ll(pts[0]), ll(pts[0])); pts.forEach(p => b.extend(ll(p))); map.fitBounds(b, { padding: 50, maxZoom: 15.5, duration: 0 }); }
+}
+function drawMe() {
+  if (!map || !me) return;
+  if (!meMarker) { const el = document.createElement('div'); el.className = 'me'; meMarker = new maplibregl.Marker({ element: el }).setLngLat(ll(me)).setPopup(popup('내 위치')).addTo(map); }
+  else meMarker.setLngLat(ll(me));
+  if (styleReady) map.getSource('me500').setData(circlePoly(me, 500));
 }
 function select(k) {
   sel = k;
   try { renderPanel(k); } catch (e) { console.error(e); }
   document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-selected', b.dataset.k === k));
-  if (map) {
-    Object.entries(layers).forEach(([d, l]) => (k === 'all' || k === d) ? l.g.addTo(map) : l.g.remove());
-    const pts = k === 'all' ? Object.values(layers).flatMap(l => l.pts) : layers[k].fit;
-    map.invalidateSize(); if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 16 });
-  }
+  showDay(k);
   const days = k === 'all' ? D.days : D.days.filter(d => d.d === k);
   $('dayList').innerHTML = days.map(d => {
     let n = 0; const seen = new Set();
@@ -263,10 +386,7 @@ function startGeo() {
   navigator.geolocation.watchPosition(pos => {
     me = [pos.coords.latitude, pos.coords.longitude];
     $('geoState').textContent = `등록 장소 ${allPlaces().length}곳 · 위치 켜짐 (정확도 약 ${Math.round(pos.coords.accuracy)}m)`;
-    if (map) {
-      if (!meMarker) { meMarker = L.circleMarker(me, { radius: 8, color: '#fff', weight: 3, fillColor: '#1971c2', fillOpacity: 1 }).addTo(map).bindPopup('내 위치'); meCircle = L.circle(me, { radius: 500, color: '#1971c2', weight: 1, fillOpacity: .06 }).addTo(map); }
-      else { meMarker.setLatLng(me); meCircle.setLatLng(me); }
-    }
+    drawMe();
     renderNear();
   }, err => { $('geoState').textContent = err.code === 1 ? '위치 권한이 꺼져 있어요. 브라우저 설정에서 이 사이트 위치를 허용해 주세요.' : '위치를 찾지 못했어요.'; }, { enableHighAccuracy: true, maximumAge: 20000, timeout: 30000 });
   $('geoBtn').textContent = '위치 켜짐';
@@ -378,8 +498,8 @@ $('notifBtn').addEventListener('click', async () => {
   else toast('알림이 허용되지 않았어요. 브라우저 설정에서 허용할 수 있어요.');
 });
 $('geoBtn').addEventListener('click', startGeo);
-$('candT').addEventListener('change', e => { if (map) e.target.checked ? placeLayer.addTo(map) : placeLayer.remove(); });
-$('meBtn').addEventListener('click', () => { if (!me) { startGeo(); return; } if (map) map.setView(me, 16); });
+$('candT').addEventListener('change', e => { if (styleReady) map.setLayoutProperty('cand', 'visibility', e.target.checked ? 'visible' : 'none'); });
+$('meBtn').addEventListener('click', () => { if (!me) { startGeo(); return; } if (map) map.jumpTo({ center: ll(me), zoom: 16 }); });
 $('kmlFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importKml(f); e.target.value = ''; });
 
 fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
