@@ -102,11 +102,12 @@ function drawPlaces() {
 }
 function select(k) {
   sel = k;
+  try { renderPanel(k); } catch (e) { console.error(e); }
   document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-selected', b.dataset.k === k));
   if (map) {
     Object.entries(layers).forEach(([d, l]) => (k === 'all' || k === d) ? l.g.addTo(map) : l.g.remove());
     const pts = k === 'all' ? Object.values(layers).flatMap(l => l.pts) : layers[k].fit;
-    if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 16 });
+    map.invalidateSize(); if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 16 });
   }
   const days = k === 'all' ? D.days : D.days.filter(d => d.d === k);
   $('dayList').innerHTML = days.map(d => {
@@ -127,6 +128,26 @@ function markRows() {
   let cur = null;
   rows.forEach(r => { if (J(r.dataset.at) <= now) { r.classList.add('past'); cur = r; } });
   if (cur && ymd(now) === cur.dataset.at.slice(0, 10)) { cur.classList.remove('past'); cur.classList.add('cur'); }
+}
+
+/* ---------- 날짜 탭 패널 ---------- */
+function renderPanel(k) {
+  const el = $('dayPanel');
+  if (k === 'all') { el.innerHTML = '<p class="small">날짜를 누르면 그날 미리 준비할 것, 챙길 것, 장소별로 살 것이 나와요. 여행 중에는 그날 탭이 자동으로 열려요.</p>'; return; }
+  const di = D.days.findIndex(d => d.d === k), d = D.days[di];
+  const end = J(d.d + 'T23:59'), start = di ? J(D.days[di - 1].d + 'T23:59') : new Date(0);
+  const prep = D.todos.filter(t => J(t.due) > start && J(t.due) <= end).sort((a, b) => J(a.due) - J(b.due));
+  const cb = (id, label, extra = '') => `<li><label class="${done[id] ? 'done' : ''}"><input type="checkbox" data-id="${id}" ${done[id] ? 'checked' : ''}><span>${label}${extra}</span></label></li>`;
+  const w = WD[kst(J(d.d + 'T12:00')).getUTCDay()];
+  const pts = layers[d.d] ? layers[d.d].fit : d.items.filter(i => i.at).map(i => i.at);
+  const near = D.places.filter(p => p.m !== undefined || true).map(p => ({ ...p, dd: Math.min(...pts.map(q => dist(q, p.at))) }))
+    .filter(p => p.dd < 1500 && !['쇼핑', '치이카와'].includes(p.k) && !closed(p.m || '', w)).sort((a, b) => a.dd - b.dd).slice(0, 8);
+  el.innerHTML = `<div class="panel" style="--c:${d.color}">
+    <section><h3>미리 준비할 것</h3>${prep.length ? `<ul class="ticks">${prep.map(t => cb(t.id, esc(t.t), `<small>${fmt(J(t.due))}까지</small>`)).join('')}</ul>` : '<p class="small">없어요</p>'}</section>
+    <section><h3>이날 챙길 것</h3><ul class="ticks">${(d.bring || []).map((x, i) => cb(`b${di}-${i}`, esc(x))).join('')}</ul></section>
+    <section><h3>장소별로 살 것</h3>${(d.buy || []).map((g, j) => `<p class="at">${esc(g.at)}</p><ul class="ticks">${g.i.map((x, i) => cb(`y${di}-${j}-${i}`, esc(x))).join('')}</ul>`).join('')}</section>
+    <section><h3>${w}요일에 여는 근처 카페·디저트 후보</h3>${near.length ? `<ul class="plain">${near.map(p => `<li><a href="${gmap(p.n)}" target="_blank" rel="noopener">${esc(p.n)}</a><small>${esc(p.m || '')}</small></li>`).join('')}</ul><p class="small">메모 기준이라 가기 전에 영업 확인하세요.</p>` : '<p class="small">동선 근처 후보가 없어요</p>'}</section>
+  </div>`;
 }
 
 /* ---------- 내 근처 ---------- */
@@ -151,8 +172,8 @@ function dir(a, b) {
   return ['북', '북동', '동', '남동', '남', '남서', '서', '북서'][Math.round(deg / 45) % 8] + '쪽';
 }
 const inside = load('ot.inside', {});
-function closed(m) {
-  const w = WD[kst(new Date()).getUTCDay()];
+function closed(m, w) {
+  w = w || WD[kst(new Date()).getUTCDay()];
   return (m.match(/([월화수목금토일](?:·[월화수목금토일])*)\s*(?:요일\s*)?휴무/g) || []).some(x => x.includes(w));
 }
 function renderNear() {
@@ -251,7 +272,9 @@ function init(data) {
   const safe = f => { try { f(); } catch (e) { console.error(e); } };
   safe(renderTodos); safe(renderPack); safe(buildMap); safe(allPlaces);
   const today = ymd(new Date());
-  select(D.days.some(d => d.d === today) ? today : load('ot.sel', D.days[0].d));
+  const trip = D.days.some(d => d.d === today);
+  if (trip) { const p = $('plan'); p.parentNode.insertBefore(p, $('now')); }
+  select(trip ? today : load('ot.sel', D.days[0].d));
   tick();
   setInterval(tick, 30000);
   if ('Notification' in window && Notification.permission === 'granted') $('notifBtn').textContent = '이 기기 알림 켜짐';
@@ -259,13 +282,16 @@ function init(data) {
 
 /* ---------- 이벤트 ---------- */
 $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(b.dataset.k); });
+const goDay = e => { const li = e.target.closest('.route li'); if (li && D) { select(li.dataset.k); $('plan').scrollIntoView(); } };
+document.querySelector('.route').addEventListener('click', goDay);
+document.querySelector('.route').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goDay(e); } });
 document.addEventListener('change', e => {
   const c = e.target;
   if (c.type === 'checkbox' && c.dataset.id) {
     done[c.dataset.id] = c.checked; save('ot.done', done);
     c.closest('li').classList.toggle('done', c.checked);
     c.closest('label')?.classList.toggle('done', c.checked);
-    if (c.dataset.id.startsWith('t')) { renderTodos(); renderNow(); }
+    if (c.dataset.id.startsWith('t')) { renderTodos(); renderNow(); renderPanel(sel); }
   }
 });
 document.addEventListener('click', async e => {

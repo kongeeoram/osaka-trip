@@ -135,3 +135,15 @@ button,.btn{border-radius:999px}
 #map{border-radius:20px;border-width:3px}
 .sky{width:calc(100% + 2*max(5vw,16px));max-width:none;margin-left:calc(-1*max(5vw,16px))}
 @media(max-width:600px){.route{gap:5px;flex-wrap:nowrap}.route li{padding:5px 7px;font-size:13px;border-radius:12px}.route b{font-size:15px}}
+
+.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:4px 0 18px}
+.panel section{background:var(--card);border:2px solid var(--c);border-radius:18px;padding:14px 16px}
+.panel h3{font:400 20px/1.2 Jua,sans-serif;color:var(--c);margin:0 0 6px}
+.panel small{display:block;font-size:13px;color:var(--mute)}
+.panel .at{margin:8px 0 0;font-weight:600}
+.panel .ticks label{align-items:flex-start;min-height:40px}
+.panel .ticks input{margin:6px 8px 6px 0}
+.panel .plain li{padding:6px 0}
+.route li{cursor:pointer}
+.route li:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+input[type=checkbox]{flex:none}

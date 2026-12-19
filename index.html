@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="style.css?v=20261220d">
+<link rel="stylesheet" href="style.css?v=20261220f">
 </head>
 <body>
 <header class="hero">
@@ -20,7 +20,7 @@
     <h1>오사카 가족여행<br>12/22–26</h1>
     <p class="dday"><span id="dday">&nbsp;</span></p>
     <ol class="route">
-      <li style="--c:#d6336c"><b>12/22</b>고베</li><li style="--c:#1c7ed6"><b>12/23</b>교토</li><li style="--c:#2b8a3e"><b>12/24</b>미나미</li><li style="--c:#e8590c"><b>12/25</b>오사카</li><li style="--c:#7048e8"><b>12/26</b>집으로</li>
+      <li data-k="2026-12-22" tabindex="0" role="button" style="--c:#d6336c"><b>12/22</b>고베</li><li data-k="2026-12-23" tabindex="0" role="button" style="--c:#1c7ed6"><b>12/23</b>교토</li><li data-k="2026-12-24" tabindex="0" role="button" style="--c:#2b8a3e"><b>12/24</b>미나미</li><li data-k="2026-12-25" tabindex="0" role="button" style="--c:#e8590c"><b>12/25</b>오사카</li><li data-k="2026-12-26" tabindex="0" role="button" style="--c:#7048e8"><b>12/26</b>집으로</li>
     </ol>
   </div>
   <svg class="sky" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -109,8 +109,9 @@
 
 <section class="band plan" id="plan">
   <div class="wrap">
-    <h2>지도와 날짜별 일정</h2>
+    <h2>날짜별 탭: 준비·일정·지도</h2>
     <div class="chips" id="chips" role="tablist"></div>
+    <div id="dayPanel"></div>
     <div class="planGrid">
       <div class="mapBox"><div id="map" aria-label="일정 지도"></div>
         <div class="mapBar"><label><input type="checkbox" id="candT"> 카페·디저트 후보 57곳 보기</label><button type="button" class="ghost" id="meBtn">내 위치로</button></div>
@@ -195,6 +196,6 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="app.js?v=20261220d"></script>
+<script src="app.js?v=20261220f"></script>
 </body>
 </html>
