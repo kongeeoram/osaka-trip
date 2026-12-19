@@ -6,8 +6,8 @@
 <title>오사카 가족여행 12/22–26</title>
 <meta name="description" content="오사카·고베·교토 4박 5일 가족여행 일정, 지도, 할 일, 준비물, 체크리스트">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#6b1d2a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236b1d2a'/%3E%3Cpath d='M6 11h20M8 11v15M24 11v15M7 16h18' stroke='%23ff5a3c' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#1f4fb4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f4fb4'/%3E%3Cpath d='M6 11h20M8 11v15M24 11v15M7 16h18' stroke='%23ff7a59' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -28,7 +28,7 @@
 </header>
 
 <nav class="scroll" id="nav">
-  <a href="#now">지금 알림</a><a href="#plan">지도·일정</a><a href="#near">내 근처</a><a href="#todo">할 일</a><a href="#pack">준비물</a><a href="#check">체크할 것</a><a href="#shop">쇼핑·후보</a><a href="#cost">교통비</a><a href="#src">출처</a>
+  <a href="#now">지금 알림</a><a href="#plan">지도·일정</a><a href="#near">내 근처</a><a href="#todo">할 일</a><a href="#pack">준비물</a><a href="#check">체크할 것</a><a href="#shop">쇼핑·후보</a><a href="#cost">교통비·쓴 돈</a><a href="#src">출처</a>
 </nav>
 
 <main>
@@ -107,9 +107,17 @@
 
 <section class="band cost" id="cost">
   <div class="wrap">
-    <h2>교통비 4명 약 ¥34,200</h2>
-    <p class="small">어른 요금 기준. 주유패스 없이 ICOCA로 다니는 계산이에요.</p>
+    <h2 id="costH">교통비</h2>
+    <p class="small">4명 모두 어른 요금(아이 둘 다 일본 기준 중학생), ICOCA 기준. 인천 공항버스는 빼고, 일본 안 이동만 계산했어요. 구간별 요금과 공식 출처는 일정의 이동 칸에 있어요.</p>
     <div id="costBars"></div>
+  </div>
+</section>
+
+<section class="band spend" id="spend">
+  <div class="wrap">
+    <h2 id="spendH">쓴 돈</h2>
+    <p class="small">채팅에 「12/22 점심 3,200엔」처럼 알려 주시면 여기에 넣어 가족 모두 같은 내용을 봐요. 교통비 예상은 위 계산이에요.</p>
+    <div id="spendList"></div>
   </div>
 </section>
 

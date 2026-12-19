@@ -86,7 +86,10 @@ function buildMap() {
       L.marker(it.at, { icon: icon(n, d.color), title: it.p }).bindTooltip(esc(it.p), { permanent: true, direction: 'right', offset: [12, -20], className: 'lbl' }).bindPopup(`<b>${esc(d.label)} ${esc(it.t)}</b><br>${esc(it.p)}<br><a href="${gmap(it.q || it.p)}" target="_blank" rel="noopener">구글 지도에서 열기</a>`).addTo(g);
     });
     L.polyline(pts, { color: d.color, weight: 4, opacity: .55, lineJoin: 'round' }).addTo(g);
-    layers[d.d] = { g, pts };
+    const med = i => [...pts.map(p => p[i])].sort((a, b) => a - b)[pts.length >> 1];
+    const c = [med(0), med(1)];
+    const fit = pts.filter(p => dist(c, p) < 12000);
+    layers[d.d] = { g, pts, fit: fit.length >= 2 ? fit : pts };
   });
   placeLayer = L.layerGroup();
   if ($('candT').checked) placeLayer.addTo(map);
@@ -102,13 +105,14 @@ function select(k) {
   document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-selected', b.dataset.k === k));
   if (map) {
     Object.entries(layers).forEach(([d, l]) => (k === 'all' || k === d) ? l.g.addTo(map) : l.g.remove());
-    const pts = k === 'all' ? Object.values(layers).flatMap(l => l.pts) : layers[k].pts;
+    const pts = k === 'all' ? Object.values(layers).flatMap(l => l.pts) : layers[k].fit;
     if (pts.length) map.fitBounds(pts, { padding: [40, 40], maxZoom: 16 });
   }
   const days = k === 'all' ? D.days : D.days.filter(d => d.d === k);
   $('dayList').innerHTML = days.map(d => {
     let n = 0; const seen = new Set();
-    return `<div class="day"><h3 style="color:${d.color}">${esc(d.label)} · ${esc(d.title)}</h3><p class="sub">${esc(d.sub)} <span class="small">(세부 초안)</span></p><ol class="tl">${d.items.map(it => {
+    return `<div class="day"><h3 style="color:${d.color}">${esc(d.label)} · ${esc(d.title)}</h3><p class="sub">${esc(d.sub)} <span class="small">(세부 초안)</span><br><span class="fare">이날 교통비 4명 ${yen(dayFare(d))}</span></p><ol class="tl">${d.items.map(it => {
+      if (it.mv) { const m = it.mv; return `<li class="mv ${m.by}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.t)}</span><div><div class="line"><span class="by">${({ train: '전철', subway: '지하철', bus: '버스', tram: '노면전차', walk: '도보' })[m.by] || ''}</span>${esc(m.line)}</div><div class="ft">${esc(m.from)} → ${esc(m.to)}</div><div class="m">${esc(m.min)}${m.fare ? ` · 1인 ${yen(m.fare)} × 4명 = <b>${yen(m.fare * 4)}</b>` : ''}${m.note ? ' · ' + esc(m.note) : ''}${m.src ? ` · <a href="${esc(m.src)}" target="_blank" rel="noopener">공식 요금</a>` : ''}</div></div></li>`; }
       let num = '';
       if (it.at && !seen.has(it.at.join())) { seen.add(it.at.join()); n++; num = `<span class="num" style="background:${d.color};display:inline-grid;width:20px;height:20px;font-size:11px;border-width:1px;margin-right:6px;vertical-align:-3px">${n}</span>`; }
       return `<li class="${it.star ? 'star' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.t)}</span><div><div class="p">${num}${it.at ? `<a href="${gmap(it.q || it.p)}" target="_blank" rel="noopener">${esc(it.p)}</a>` : esc(it.p)}</div>${it.m ? `<div class="m">${esc(it.m)}</div>` : ''}</div></li>`;
@@ -197,6 +201,25 @@ function importKml(file) {
   fr.readAsText(file);
 }
 
+/* ---------- 교통비·쓴 돈 ---------- */
+const yen = n => '¥' + Math.round(n).toLocaleString('ko-KR');
+const legs = d => d.items.filter(i => i.mv && i.mv.fare);
+const dayFare = d => legs(d).reduce((a, i) => a + i.mv.fare, 0) * 4;
+function renderCost() {
+  const tot = D.days.reduce((a, d) => a + dayFare(d), 0), max = Math.max(...D.days.map(dayFare));
+  $('costH').textContent = `교통비 4명 ${yen(tot)}`;
+  $('costBars').innerHTML = D.days.map(d => `<div class="bar"><span>${esc(d.label.slice(0, 5))}</span><div class="b" style="width:${dayFare(d) / max * 100}%;background:${d.color}"></div><span class="v">${yen(dayFare(d))}</span><span class="x">${legs(d).map(i => esc(i.mv.line.replace(/ \(.*\)/, '')) + ' ' + yen(i.mv.fare)).join(' · ')}</span></div>`).join('');
+}
+function renderSpend() {
+  const sp = D.spend || [], tf = D.days.reduce((a, d) => a + dayFare(d), 0);
+  const tot = sp.reduce((a, x) => a + (+x.amt || 0), 0);
+  $('spendH').textContent = sp.length ? `쓴 돈 ${yen(tot)}` : '쓴 돈';
+  $('spendList').innerHTML = `<div class="spendGrid">${D.days.map(d => {
+    const rows = sp.filter(x => x.d === d.d), sum = rows.reduce((a, x) => a + (+x.amt || 0), 0);
+    return `<section><h3 style="color:${d.color}">${esc(d.label)} ${esc(d.title)}</h3><p class="big">${rows.length ? yen(sum) : '아직 없음'}</p>${rows.length ? `<ul class="plain">${rows.map(x => `<li><span>${esc(x.what)}</span><b>${yen(+x.amt || 0)}</b></li>`).join('')}</ul>` : ''}<p class="small">교통비 예상 ${yen(dayFare(d))}</p></section>`;
+  }).join('')}</div><p class="total">지금까지 쓴 돈 <b>${yen(tot)}</b> · 교통비 예상 포함 <b>${yen(tot + tf)}</b></p>`;
+}
+
 /* ---------- 할 일·준비물·체크 ---------- */
 function renderTodos() {
   const now = new Date();
@@ -223,8 +246,7 @@ function init(data) {
   $('chips').innerHTML = `<button type="button" role="tab" data-k="all">전체</button>` + D.days.map(d => `<button type="button" role="tab" data-k="${d.d}" style="--c:${d.color}">${esc(d.label)} ${esc(d.title)}</button>`).join('');
   $('checkList').innerHTML = D.checks.map(c => `<li>${esc(c.t)}${c.s ? `<p class="s">${esc(c.s)}</p>` : ''}${c.u ? `<p class="s"><a href="${esc(c.u)}" target="_blank" rel="noopener">공식 페이지</a></p>` : ''}</li>`).join('');
   $('cafeList').innerHTML = D.cafes.map(c => `<li>${esc(c)}</li>`).join('');
-  const max = Math.max(...D.cost.map(c => c[1]));
-  $('costBars').innerHTML = D.cost.map(c => `<div class="bar"><span>${c[0]}</span><div class="b" style="width:${c[1] / max * 100}%"></div><span class="v">¥${c[1].toLocaleString()}</span><span class="x">${esc(c[2])}</span></div>`).join('');
+  renderCost(); renderSpend();
   $('srcList').innerHTML = D.sources.map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('');
   renderTodos(); renderPack();
   buildMap();
