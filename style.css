@@ -115,3 +115,4 @@ input[type=checkbox]{width:26px;height:26px;margin:9px;accent-color:var(--maroon
 .spendGrid .big{font:400 28px/1.2 "Do Hyeon",sans-serif;margin:6px 0}
 .spendGrid li{display:flex;justify-content:space-between;gap:8px}
 .total{font-size:18px;margin-top:16px}
+@media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}.chips button{flex:none}#map{height:62vh;min-height:320px}}
