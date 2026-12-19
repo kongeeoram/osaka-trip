@@ -1801,6 +1801,10 @@
  ],
  "sources": [
   [
+   "일본 기상청 예보 (오사카·효고·교토)",
+   "https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=270000"
+  ],
+  [
    "공항 리무진 시간표·요금 (우메다)",
    "https://www.hankyu-kankobus.co.jp/limousine/timetable/UM/"
   ],

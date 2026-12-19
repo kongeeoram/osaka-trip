@@ -130,13 +130,69 @@ function markRows() {
   if (cur && ymd(now) === cur.dataset.at.slice(0, 10)) { cur.classList.remove('past'); cur.classList.add('cur'); }
 }
 
+/* ---------- 날씨 (일본 기상청) ---------- */
+const WX = {}, OFFICE = { '2026-12-22': ['280000', '고베'], '2026-12-23': ['260000', '교토'] };
+const officeOf = d => OFFICE[d] || ['270000', '오사카'];
+const jmaUrl = o => `https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=${o}`;
+function wxText(c) {
+  c = +c; const M = ['', '맑음', '흐림', '비', '눈'], m = Math.floor(c / 100), r = c % 100;
+  let t = M[m] || '';
+  const other = { 1: [1, '흐림'], 2: [2, '맑음'] }[m];
+  if (m <= 2) {
+    const o = other[1];
+    if (r === 1) t += ` 가끔 ${o}`; else if (r === 2 || r === 3) t += ' 가끔 비'; else if (r === 4) t += ' 가끔 눈';
+    else if (r === 10 || r === 11) t += ` 후 ${o}`; else if (r >= 12 && r <= 14) t += ' 후 비'; else if (r >= 15 && r <= 17) t += ' 후 눈'; else if (r) t += ' (변덕)';
+  } else if (m === 3) {
+    if (r === 1) t += ' 가끔 맑음'; else if (r === 2) t += ' 가끔 그침'; else if (r === 3 || r === 9) t += ' 또는 눈'; else if (r >= 11 && r <= 12) t += ' 후 맑음'; else if (r >= 13 && r <= 14) t += ' 후 흐림'; else if (r >= 15) t += ' 후 눈';
+  } else if (m === 4 && r) t += ' (비 섞임 가능)';
+  return t;
+}
+function wxIcon(c) {
+  const m = Math.floor(+c / 100), r = +c % 100;
+  const sun = '<circle cx="16" cy="14" r="7" fill="#ffc83d"/><g stroke="#ffc83d" stroke-width="2.4" stroke-linecap="round"><path d="M16 2v3M16 23v3M4 14h3M25 14h3M7.5 5.5l2 2M22.5 20.5l2 2M24.5 5.5l-2 2M9.5 20.5l-2 2"/></g>';
+  const cloud = (x, y, f) => `<path transform="translate(${x} ${y})" d="M6 18h17a5 5 0 0 0 0-10 7 7 0 0 0-13-1A5.5 5.5 0 0 0 6 18z" fill="${f}"/>`;
+  const rain = '<g stroke="#3b82f6" stroke-width="2.4" stroke-linecap="round"><path d="M11 27l-2 4M17 27l-2 4M23 27l-2 4"/></g>';
+  const snow = '<g fill="#8ec5ff"><circle cx="10" cy="29" r="2"/><circle cx="17" cy="31" r="2"/><circle cx="24" cy="29" r="2"/></g>';
+  let g = m === 1 ? sun + (r ? cloud(6, 8, '#e6ecf7') : '') : m === 2 ? (r === 1 || r === 10 || r === 11 ? '<g transform="translate(-4 -4) scale(.8)">' + sun + '</g>' : '') + cloud(2, 4, '#c9d3e6') : cloud(2, 2, '#9fb0cc');
+  if (m === 3 || (m <= 2 && [2, 3, 12, 13, 14].includes(r))) g += rain;
+  if (m === 4 || [4, 15, 16, 17].includes(r) || (m === 3 && [3, 9, 15, 16, 17].includes(r))) g += snow;
+  return `<svg class="wxi" viewBox="0 0 34 34" aria-hidden="true">${g}</svg>`;
+}
+async function loadWx() {
+  const offices = ['270000', '280000', '260000'];
+  await Promise.all(offices.map(async o => {
+    try {
+      const j = await (await fetch(`https://www.jma.go.jp/bosai/forecast/data/forecast/${o}.json`)).json();
+      const out = {}, day = s => s.slice(0, 10);
+      const wk = j[1]?.timeSeries;
+      if (wk) wk[0].timeDefines.forEach((t, i) => {
+        const a = wk[0].areas[0], b = wk[1].areas[0];
+        out[day(t)] = { code: a.weatherCodes[i], pop: a.pops[i], min: b.tempsMin[i], max: b.tempsMax[i] };
+      });
+      const st = j[0].timeSeries;
+      st[0].timeDefines.forEach((t, i) => { const o2 = out[day(t)] ||= {}; o2.code = st[0].areas[0].weatherCodes[i]; o2.jp = st[0].areas[0].weathers?.[i]; });
+      st[1].timeDefines.forEach((t, i) => { const v = st[1].areas[0].pops[i]; if (v === '') return; const o2 = out[day(t)] ||= {}; o2.pops = [...(o2.pops || []), +v]; });
+      Object.values(out).forEach(x => { if (x.pops) x.pop = String(Math.max(...x.pops)); });
+      WX[o] = { at: j[0].reportDatetime, d: out };
+    } catch (e) { console.error(e); }
+  }));
+  renderOv(); renderPanel(sel);
+}
+function wxCell(d, big) {
+  const [o, city] = officeOf(d), w = WX[o]?.d[d];
+  if (!WX[o]) return '<span class="small">날씨 불러오는 중…</span>';
+  if (!w || !w.code) return `<span class="small">${city} 예보는 일주일 전부터 나와요</span>`;
+  const t = [w.min, w.max].some(x => x !== '' && x !== undefined) ? `${w.min || '–'}° / ${w.max || '–'}°` : '';
+  return `<span class="wx${big ? ' big' : ''}">${wxIcon(w.code)}<span><b>${esc(city)} ${esc(wxText(w.code))}</b><small>${t}${w.pop !== '' && w.pop !== undefined ? ` · 비 올 확률 ${esc(w.pop)}%` : ''}</small></span></span>`;
+}
+
 /* ---------- 한눈에 보기 ---------- */
 function renderOv() {
   const by = { train: '전철', subway: '지하철', bus: '버스', tram: '노면전차' };
   $('ovBody').innerHTML = D.days.map(d => {
     const stars = d.items.filter(i => i.star).map(i => esc(i.p.replace(/ \(.*\)/, ''))).join(', ');
     const mv = [...new Set(d.items.filter(i => i.mv && i.mv.fare).map(i => i.mv.line.replace(/ \(.*\)/, '')))].map(esc).join(', ');
-    return `<tr data-k="${d.d}" style="--c:${d.color}"><td><b>${esc(d.label)}</b></td><td><b class="where">${esc(d.title)}</b></td><td>${stars}</td><td>${mv}</td><td class="num2">${yen(dayFare(d))}</td></tr>`;
+    return `<tr data-k="${d.d}" style="--c:${d.color}"><td><b>${esc(d.label)}</b></td><td><b class="where">${esc(d.title)}</b></td><td>${stars}</td><td>${mv}</td><td>${wxCell(d.d)}</td><td class="num2">${yen(dayFare(d))}</td></tr>`;
   }).join('');
   const tf = D.days.reduce((a, d) => a + dayFare(d), 0), left = D.todos.filter(t => !done[t.id]).length;
   $('ovFoot').textContent = `숙소 4박 히가시우메다 · 가는 편 KE729 12/22 07:20 · 오는 편 KE2122 12/26 20:20 · 교통비 합계 ${yen(tf)} · 남은 할 일 ${left}개 · 줄을 누르면 그날 탭이 열려요`;
@@ -155,7 +211,8 @@ function renderPanel(k) {
   const pts = layers[d.d] ? layers[d.d].fit : d.items.filter(i => i.at).map(i => i.at);
   const near = D.places.filter(p => p.m !== undefined || true).map(p => ({ ...p, dd: Math.min(...pts.map(q => dist(q, p.at))) }))
     .filter(p => p.dd < 1500 && !['쇼핑', '치이카와'].includes(p.k) && !closed(p.m || '', w)).sort((a, b) => a.dd - b.dd).slice(0, 8);
-  el.innerHTML = `<div class="panel" style="--c:${d.color}">
+  const [wo] = officeOf(d.d);
+  el.innerHTML = `<div class="wxbar" style="--c:${d.color}">${wxCell(d.d, 1)}<a class="small" href="${jmaUrl(wo)}" target="_blank" rel="noopener">일본 기상청 예보${WX[wo] ? ' · ' + fmt(new Date(WX[wo].at)) + ' 발표' : ''}</a></div><div class="panel" style="--c:${d.color}">
     <section><h3>미리 준비할 것</h3>${prep.length ? `<ul class="ticks">${prep.map(t => cb(t.id, esc(t.t), `<small>${fmt(J(t.due))}까지</small>`)).join('')}</ul>` : '<p class="small">없어요</p>'}</section>
     <section><h3>이날 챙길 것</h3><ul class="ticks">${(d.bring || []).map((x, i) => cb(`b${di}-${i}`, esc(x))).join('')}</ul></section>
     <section><h3>장소별로 살 것</h3>${(d.buy || []).map((g, j) => `<p class="at">${esc(g.at)}</p><ul class="ticks">${g.i.map((x, i) => cb(`y${di}-${j}-${i}`, esc(x))).join('')}</ul>`).join('')}</section>
@@ -281,6 +338,8 @@ function init(data) {
   $('checkList').innerHTML = D.checks.map(c => `<li>${esc(c.t)}${c.s ? `<p class="s">${esc(c.s)}</p>` : ''}${c.u ? `<p class="s"><a href="${esc(c.u)}" target="_blank" rel="noopener">공식 페이지</a></p>` : ''}</li>`).join('');
   $('cafeList').innerHTML = D.cafes.map(c => `<li>${esc(c)}</li>`).join('');
   try { renderCost(); renderSpend(); renderOv(); } catch (e) { console.error(e); }
+  loadWx();
+  setInterval(loadWx, 3 * 3600e3);
   $('srcList').innerHTML = D.sources.map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('');
   const safe = f => { try { f(); } catch (e) { console.error(e); } };
   safe(renderTodos); safe(renderPack); safe(buildMap); safe(allPlaces);
