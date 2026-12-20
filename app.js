@@ -209,8 +209,12 @@ function buildMap() {
     koSize = -1; koApply();
     map.on('idle', () => { clearTimeout(koTimer); koTimer = setTimeout(koScan, 150); });
     Object.entries(layers).forEach(([k, l]) => {
-      map.addSource('r' + k, { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: l.pts.map(ll) } } });
-      map.addLayer({ id: 'r' + k, type: 'line', source: 'r' + k, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': l.color, 'line-width': 4, 'line-opacity': .6 } });
+      const day = D.days.find(x => x.d === k), segs = day.route && day.route.length ? day.route : [{ m: 'walk', c: l.pts.map(ll) }];
+      const fc = m => ({ type: 'FeatureCollection', features: segs.filter(x => x.m === m).map(x => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: x.c } })) });
+      map.addSource('r' + k, { type: 'geojson', data: fc('walk') });
+      map.addLayer({ id: 'r' + k, type: 'line', source: 'r' + k, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': l.color, 'line-width': 5, 'line-opacity': .75 } });
+      map.addSource('t' + k, { type: 'geojson', data: fc('transit') });
+      map.addLayer({ id: 't' + k, type: 'line', source: 't' + k, layout: { 'line-cap': 'round' }, paint: { 'line-color': l.color, 'line-width': 3, 'line-opacity': .55, 'line-dasharray': [1.5, 2] } });
     });
     map.addSource('cand', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({ id: 'cand', type: 'circle', source: 'cand', layout: { visibility: candOn ? 'visible' : 'none' }, paint: { 'circle-radius': 8, 'circle-color': '#f06595', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
@@ -233,7 +237,7 @@ function showDay(k) {
   Object.entries(layers).forEach(([d, l]) => {
     const on = k === 'all' || k === d;
     l.mk.forEach(m => on ? m.addTo(map) : m.remove());
-    if (styleReady) map.setLayoutProperty('r' + d, 'visibility', on ? 'visible' : 'none');
+    if (styleReady) ['r', 't'].forEach(x => map.setLayoutProperty(x + d, 'visibility', on ? 'visible' : 'none'));
   });
   const pts = k === 'all' ? Object.values(layers).flatMap(l => l.pts) : layers[k].fit;
   map.resize();
@@ -268,10 +272,10 @@ let foodTab = '식당';
 function foodOf(d, k) {
   const w = WD[kst(J(d.d + 'T12:00')).getUTCDay()];
   const own = (d.food || []).filter(f => f.k === k).map(f => ({ ...f, off: closed(f.h || '', w) }));
-  const pts = layers[d.d] ? layers[d.d].fit : d.items.filter(i => i.at).map(i => i.at);
+  const pts = (d.route || []).filter(x => x.m === 'walk').flatMap(x => x.c.map(c => [c[1], c[0]])).concat(d.items.filter(i => i.at).map(i => i.at));
   const mine = pts.length ? D.places.filter(p => p.f === k).map(p => ({ ...p, dd: Math.min(...pts.map(q => dist(q, p.at))) }))
-    .filter(p => p.dd < 1500 && !closed(p.m || '', w)).sort((a, b) => a.dd - b.dd)
-    .map(p => ({ area: '동선 근처 (내 지도 후보, 메모 기준)', k, n: p.n, menu: p.menu || '', h: p.m || '', q: p.n, to: p.to })) : [];
+    .filter(p => p.dd < 800 && !closed(p.m || '', w)).sort((a, b) => a.dd - b.dd)
+    .map(p => ({ area: '동선 근처 (내 지도 후보, 메모 기준)', k, n: p.n, menu: p.menu || '', h: `동선에서 약 ${Math.round(p.dd / 50) * 50}m · ${p.m || ''}`, q: p.n, to: p.to })) : [];
   return own.concat(mine);
 }
 function foodHtml(d) {
@@ -391,6 +395,7 @@ function allPlaces() {
   const list = [], seen = new Set();
   const add = (n, k, at, cand, m) => { const key = n + at.join(); if (seen.has(key)) return; seen.add(key); list.push({ n, k, at, cand, m: m || '' }); };
   D.days.forEach(d => d.items.forEach(it => it.at && add(it.p, d.label + ' 일정', it.at, false)));
+  D.days.forEach(d => (d.food || []).forEach(f => f.at && add(f.n, d.label + ' 먹을 곳 후보', f.at, true, [f.menu, f.h].filter(Boolean).join(' · '))));
   D.places.forEach(p => add(p.n, p.k, p.at, true, p.m));
   load('ot.kml', []).forEach(p => add(p.n, p.k || '마이맵', p.at, true, p.m));
   $('placeCount').textContent = list.length;
