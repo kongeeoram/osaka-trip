@@ -261,7 +261,7 @@ function select(k) {
       if (it.mv) { const m = it.mv; return `<li class="mv ${m.by}${m.alt ? ' alt' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.tl || it.t)}</span><div><div class="line"><span class="by">${({ train: '전철', subway: '지하철', bus: '버스', tram: '노면전차', walk: '도보' })[m.by] || ''}</span>${esc(m.line)}</div><div class="ft">${esc(m.from)} → ${esc(m.to)}</div><div class="m">${esc(m.min)}${m.fare ? ` · 1인 ${yen(m.fare)} × 4명 = <b>${yen(m.fare * 4)}</b>` : ''}${m.note ? ' · ' + esc(m.note) : ''}${m.src ? ` · <a href="${esc(m.src)}" target="_blank" rel="noopener">공식 요금</a>` : ''}${m.tt ? ` · <a href="${esc(m.tt)}" target="_blank" rel="noopener">공식 시간표</a>` : ''}</div></div></li>`; }
       let num = '';
       if (it.at && !seen.has(it.at.join())) { seen.add(it.at.join()); n++; num = `<span class="num" style="background:${d.color};display:inline-grid;width:20px;height:20px;font-size:11px;border-width:1px;margin-right:6px;vertical-align:-3px">${n}</span>`; }
-      return `<li class="${it.star ? 'star' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.tl || it.t)}</span><div><div class="p">${num}${it.at ? `<a href="${gmap(it.q || it.p)}" target="_blank" rel="noopener">${esc(it.p)}</a>` : esc(it.p)}</div>${it.m ? `<div class="m">${esc(it.m)}</div>` : ''}${it.eat ? `<div class="eatBtns">${it.eat.map(k => `<button type="button" data-eat="${k}" data-day="${d.d}">${FOODK[k]} ${FOODN[k]} 후보 ${foodOf(d, k).length}</button>`).join('')}</div>` : ''}</div></li>`;
+      return `<li class="${it.star ? 'star' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.tl || it.t)}</span><div><div class="p">${num}${it.at ? `<a href="${gmap(it.q || it.p)}" target="_blank" rel="noopener">${esc(it.p)}</a>` : esc(it.p)}</div>${it.m || it.src ? `<div class="m">${esc(it.m || '')}${it.src ? ` · <a href="${esc(it.src)}" target="_blank" rel="noopener">공식 안내</a>` : ''}</div>` : ''}${it.eat ? `<div class="eatBtns">${it.eat.map(k => `<button type="button" data-eat="${k}" data-day="${d.d}">${FOODK[k]} ${FOODN[k]} 후보 ${foodOf(d, k).length}</button>`).join('')}</div>` : ''}</div></li>`;
     }).join('')}</ol></div>`;
   }).join('');
   markRows();
@@ -560,3 +560,12 @@ fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok)
   .then(d => { try { init(d); } catch (e) { console.error(e); toast('일부 화면을 그리지 못했어요: ' + e.message); } })
   .catch(e => { $('nowList').textContent = '데이터를 불러오지 못했어요. 새로고침해 주세요. (' + e.message + ')'; });
 }
+
+(() => {
+  const b = document.createElement('button');
+  b.id = 'toTop'; b.type = 'button'; b.setAttribute('aria-label', '맨 위로'); b.innerHTML = '▲<small>맨 위로</small>';
+  b.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.body.appendChild(b);
+  const f = () => b.classList.toggle('show', window.scrollY > 300);
+  addEventListener('scroll', f, { passive: true }); f();
+})();
