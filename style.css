@@ -198,3 +198,5 @@ input[type=checkbox]{flex:none}
 .rsv{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:800;color:#fff;background:#e03131;border-radius:6px;padding:1px 7px;vertical-align:1px}
 .rsvn{font-size:12px;color:#e03131;font-weight:700;margin-top:2px}
 .offb{display:inline-block;margin-left:6px;font-size:11px;background:#868e96;color:#fff;border-radius:6px;padding:1px 6px}
+.tob{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#7a4b00;background:#ffe08a;border-radius:6px;padding:1px 6px;vertical-align:1px}
+.top1{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:800;color:#fff;background:var(--maroon);border-radius:6px;padding:1px 7px;vertical-align:1px}
