@@ -258,10 +258,10 @@ function select(k) {
   $('dayList').innerHTML = days.map(d => {
     let n = 0; const seen = new Set();
     return `<div class="day"><h3 style="color:${d.color}">${esc(d.label)} · ${esc(d.title)}</h3><p class="sub">${esc(d.sub)} <span class="small">(세부 초안)</span><br><span class="fare">이날 교통비 4명 ${yen(dayFare(d))}</span></p><ol class="tl">${d.items.map(it => {
-      if (it.mv) { const m = it.mv; return `<li class="mv ${m.by}${m.alt ? ' alt' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.tl || it.t)}</span><div><div class="line"><span class="by">${({ train: '전철', subway: '지하철', bus: '버스', tram: '노면전차', walk: '도보' })[m.by] || ''}</span>${esc(m.line)}</div><div class="ft">${esc(m.from)} → ${esc(m.to)}</div><div class="m">${esc(m.min)}${m.fare ? ` · 1인 ${yen(m.fare)} × 4명 = <b>${yen(m.fare * 4)}</b>` : ''}${m.note ? ' · ' + esc(m.note) : ''}${m.src ? ` · <a href="${esc(m.src)}" target="_blank" rel="noopener">공식 요금</a>` : ''}${m.tt ? ` · <a href="${esc(m.tt)}" target="_blank" rel="noopener">공식 시간표</a>` : ''}</div></div></li>`; }
+      if (it.mv) { const m = it.mv; return `<li class="mv ${m.by}${m.alt ? ' alt' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.tl || it.t)}</span><div><div class="line"><span class="by">${({ train: '전철', subway: '지하철', bus: '버스', tram: '노면전차', walk: '도보' })[m.by] || ''}</span>${esc(m.line)}</div><div class="ft">${esc(m.from)} → ${esc(m.to)}</div><div class="m">${esc(m.min)}${m.fare ? ` · 1인 ${yen(m.fare)} × 4명 = <b>${yen(m.fare * 4)}</b>` : ''}${m.note ? ' · ' + esc(m.note) : ''}${m.src ? ` · <a href="${esc(m.src)}" target="_blank" rel="noopener">공식 요금</a>` : ''}${m.tt ? ` · <a href="${esc(m.tt)}" target="_blank" rel="noopener">공식 시간표</a>` : ''}</div>${m.steps ? `<ol class="wsteps">${m.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.links ? `<div class="m">${m.links.map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join(' · ')}</div>` : ''}${m.zoom ? `<button type="button" class="zoomBtn" data-zoom="${esc(JSON.stringify(m.zoom))}" data-day="${d.d}">🗺 지도에서 이 길 크게 보기</button>` : ''}</div></li>`; }
       let num = '';
       if (it.at && !seen.has(it.at.join())) { seen.add(it.at.join()); n++; num = `<span class="num" style="background:${d.color};display:inline-grid;width:20px;height:20px;font-size:11px;border-width:1px;margin-right:6px;vertical-align:-3px">${n}</span>`; }
-      return `<li class="${it.star ? 'star' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.tl || it.t)}</span><div><div class="p">${num}${it.at ? `<a href="${gmap(it.q || it.p)}" target="_blank" rel="noopener">${esc(it.p)}</a>` : esc(it.p)}</div>${it.m || it.src ? `<div class="m">${esc(it.m || '')}${it.src ? ` · <a href="${esc(it.src)}" target="_blank" rel="noopener">공식 안내</a>` : ''}</div>` : ''}${it.eat ? `<div class="eatBtns">${it.eat.map(k => `<button type="button" data-eat="${k}" data-day="${d.d}">${FOODK[k]} ${FOODN[k]} 후보 ${foodOf(d, k).length}</button>`).join('')}</div>` : ''}</div></li>`;
+      return `<li class="${it.star ? 'star' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.tl || it.t)}</span><div><div class="p">${num}${it.at ? `<a href="${gmap(it.q || it.p)}" target="_blank" rel="noopener">${esc(it.p)}</a>` : esc(it.p)}</div>${it.m || it.src ? `<div class="m">${esc(it.m || '')}${it.src ? ` · <a href="${esc(it.src)}" target="_blank" rel="noopener">공식 안내</a>` : ''}</div>` : ''}${it.img ? `<div class="schImg">${it.img.map(m => `<a href="${esc(m.src)}" target="_blank" rel="noopener"><img src="${esc(m.src)}" alt="${esc(m.cap)}" loading="lazy"></a><small>${esc(m.cap)}</small>`).join('')}</div>` : ''}${it.eat ? `<div class="eatBtns">${it.eat.map(k => `<button type="button" data-eat="${k}" data-day="${d.d}">${FOODK[k]} ${FOODN[k]} 후보 ${foodOf(d, k).length}</button>`).join('')}</div>` : ''}</div></li>`;
     }).join('')}</ol></div>`;
   }).join('');
   markRows();
@@ -559,7 +559,16 @@ $('kmlFile').addEventListener('change', e => { const f = e.target.files[0]; if (
 fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
   .then(d => { try { init(d); } catch (e) { console.error(e); toast('일부 화면을 그리지 못했어요: ' + e.message); } })
   .catch(e => { $('nowList').textContent = '데이터를 불러오지 못했어요. 새로고침해 주세요. (' + e.message + ')'; });
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-zoom]'); if (!b || !map) return;
+  const z = JSON.parse(b.dataset.zoom);
+  if (sel !== b.dataset.day && sel !== 'all') select(b.dataset.day);
+  document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => { map.resize(); const bb = new maplibregl.LngLatBounds(ll(z[0]), ll(z[0])); z.forEach(p => bb.extend(ll(p))); map.fitBounds(bb, { padding: { top: 50, bottom: 90, left: 50, right: 50 }, maxZoom: 18, duration: 600 }); }, 450);
+});
 }
+
 
 (() => {
   const b = document.createElement('button');
