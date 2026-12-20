@@ -239,15 +239,39 @@ function select(k) {
       if (it.mv) { const m = it.mv; return `<li class="mv ${m.by}${m.alt ? ' alt' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.t)}</span><div><div class="line"><span class="by">${({ train: '전철', subway: '지하철', bus: '버스', tram: '노면전차', walk: '도보' })[m.by] || ''}</span>${esc(m.line)}</div><div class="ft">${esc(m.from)} → ${esc(m.to)}</div><div class="m">${esc(m.min)}${m.fare ? ` · 1인 ${yen(m.fare)} × 4명 = <b>${yen(m.fare * 4)}</b>` : ''}${m.note ? ' · ' + esc(m.note) : ''}${m.src ? ` · <a href="${esc(m.src)}" target="_blank" rel="noopener">공식 요금</a>` : ''}${m.tt ? ` · <a href="${esc(m.tt)}" target="_blank" rel="noopener">공식 시간표</a>` : ''}</div></div></li>`; }
       let num = '';
       if (it.at && !seen.has(it.at.join())) { seen.add(it.at.join()); n++; num = `<span class="num" style="background:${d.color};display:inline-grid;width:20px;height:20px;font-size:11px;border-width:1px;margin-right:6px;vertical-align:-3px">${n}</span>`; }
-      return `<li class="${it.star ? 'star' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.t)}</span><div><div class="p">${num}${it.at ? `<a href="${gmap(it.q || it.p)}" target="_blank" rel="noopener">${esc(it.p)}</a>` : esc(it.p)}</div>${it.m ? `<div class="m">${esc(it.m)}</div>` : ''}${it.c ? candBox(it.c) : ''}</div></li>`;
+      return `<li class="${it.star ? 'star' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.t)}</span><div><div class="p">${num}${it.at ? `<a href="${gmap(it.q || it.p)}" target="_blank" rel="noopener">${esc(it.p)}</a>` : esc(it.p)}</div>${it.m ? `<div class="m">${esc(it.m)}</div>` : ''}${it.eat ? `<div class="eatBtns">${it.eat.map(k => `<button type="button" data-eat="${k}" data-day="${d.d}">${FOODK[k]} ${k === '간식' ? '간식거리' : k} 후보 ${foodOf(d, k).length}</button>`).join('')}</div>` : ''}</div></li>`;
     }).join('')}</ol></div>`;
   }).join('');
   markRows();
   save('ot.sel', k);
 }
-function candBox(c) {
-  return `<div class="cands"><p class="ch">후보 ${c.length}곳 · 대표 메뉴</p><ul>${c.map(x => `<li class="${x.pick ? 'pick' : ''}"><a class="cn" href="${gmap(x.n.replace(/ ·.*$/, ''))}" target="_blank" rel="noopener">${esc(x.n)}</a>${x.pick ? '<span class="pk">고른 곳</span>' : ''}<div class="mn">${esc(x.menu)}</div><div class="hr">${esc(x.h || '')}${x.src ? ` · <a href="${esc(x.src)}" target="_blank" rel="noopener">공식</a>` : ' · 공식 정보 못 찾음'}</div></li>`).join('')}</ul></div>`;
+const FOODK = { 식당: '🍜', 카페: '☕', 간식: '🥟' };
+let foodTab = '식당';
+function foodOf(d, k) {
+  const w = WD[kst(J(d.d + 'T12:00')).getUTCDay()];
+  const own = (d.food || []).filter(f => f.k === k).map(f => ({ ...f, off: closed(f.h || '', w) }));
+  const pts = layers[d.d] ? layers[d.d].fit : d.items.filter(i => i.at).map(i => i.at);
+  const mine = pts.length ? D.places.filter(p => p.f === k).map(p => ({ ...p, dd: Math.min(...pts.map(q => dist(q, p.at))) }))
+    .filter(p => p.dd < 1500 && !closed(p.m || '', w)).sort((a, b) => a.dd - b.dd)
+    .map(p => ({ area: '동선 근처 (내 지도 후보, 메모 기준)', k, n: p.n, menu: p.menu || '', h: p.m || '', q: p.n })) : [];
+  return own.concat(mine);
 }
+function foodHtml(d) {
+  const w = WD[kst(J(d.d + 'T12:00')).getUTCDay()];
+  const list = foodOf(d, foodTab), groups = {};
+  list.forEach(f => (groups[f.area] = groups[f.area] || []).push(f));
+  return `<section class="food" id="food"><h3>먹을 곳 후보 <small>전부 후보예요. 동선 따라 가다가 끌리는 곳으로</small></h3>
+    <div class="ftabs" role="tablist">${['식당', '카페', '간식'].map(k => `<button type="button" role="tab" data-ft="${k}" aria-selected="${k === foodTab}">${FOODK[k]} ${k === '간식' ? '간식거리 (테이크아웃)' : k} <b>${foodOf(d, k).length}</b></button>`).join('')}</div>
+    ${d.foodNote ? `<p class="small">${esc(d.foodNote)}</p>` : ''}
+    ${list.length ? Object.entries(groups).map(([a, fs]) => `<p class="at">${esc(a)}</p><ul class="flist">${fs.map(f => `<li class="${f.off ? 'off' : ''}"><div class="fn"><a href="${gmap(f.q || f.n)}" target="_blank" rel="noopener">${esc(f.n)}</a>${f.rsv ? `<span class="rsv">예약 필요</span>` : ''}${f.off ? `<span class="offb">${w}요일 휴무</span>` : ''}</div>${f.menu ? `<div class="mn">${esc(f.menu)}</div>` : ''}${f.rsv ? `<div class="rsvn">예약: ${esc(f.rsv)}</div>` : ''}<div class="hr">${esc(f.h || '')}${f.src ? ` · <a href="${esc(f.src)}" target="_blank" rel="noopener">공식</a>` : ''}</div></li>`).join('')}</ul>`).join('') : '<p class="small">이날 이 종류 후보는 아직 없어요</p>'}
+  </section>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-ft],[data-eat]'); if (!t) return;
+  foodTab = t.dataset.ft || t.dataset.eat;
+  if (t.dataset.day && t.dataset.day !== sel) select(t.dataset.day); else renderPanel(sel);
+  if (t.dataset.eat) $('food')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 function markRows() {
   const now = new Date(), rows = [...document.querySelectorAll('.tl li[data-at]')];
   rows.forEach(r => r.classList.remove('cur', 'past'));
@@ -335,14 +359,12 @@ function renderPanel(k) {
   const cb = (id, label, extra = '') => `<li><label class="${done[id] ? 'done' : ''}"><input type="checkbox" data-id="${id}" ${done[id] ? 'checked' : ''}><span>${label}${extra}</span></label></li>`;
   const w = WD[kst(J(d.d + 'T12:00')).getUTCDay()];
   const pts = layers[d.d] ? layers[d.d].fit : d.items.filter(i => i.at).map(i => i.at);
-  const near = D.places.filter(p => p.m !== undefined || true).map(p => ({ ...p, dd: Math.min(...pts.map(q => dist(q, p.at))) }))
-    .filter(p => p.dd < 1500 && !['쇼핑', '치이카와'].includes(p.k) && !closed(p.m || '', w)).sort((a, b) => a.dd - b.dd).slice(0, 8);
   const [wo] = officeOf(d.d);
   el.innerHTML = `<div class="wxbar" style="--c:${d.color}">${wxCell(d.d, 1)}<a class="small" href="${jmaUrl(wo)}" target="_blank" rel="noopener">일본 기상청 예보${WX[wo] ? ' · ' + fmt(new Date(WX[wo].at)) + ' 발표' : ''}</a></div><div class="panel" style="--c:${d.color}">
     <section><h3>미리 준비할 것</h3>${prep.length ? `<ul class="ticks">${prep.map(t => cb(t.id, esc(t.t), `<small>${fmt(J(t.due))}까지</small>`)).join('')}</ul>` : '<p class="small">없어요</p>'}</section>
     <section><h3>이날 챙길 것</h3><ul class="ticks">${(d.bring || []).map((x, i) => cb(`b${di}-${i}`, esc(x))).join('')}</ul></section>
     <section><h3>장소별로 살 것</h3>${(d.buy || []).map((g, j) => `<p class="at">${esc(g.at)}</p><ul class="ticks">${g.i.map((x, i) => cb(`y${di}-${j}-${i}`, esc(x))).join('')}</ul>`).join('')}</section>
-    <section><h3>${w}요일에 여는 근처 카페·디저트 후보</h3>${near.length ? `<ul class="plain">${near.map(p => `<li><a href="${gmap(p.n)}" target="_blank" rel="noopener">${esc(p.n)}</a>${p.menu ? `<small class="mn">${esc(p.menu)}</small>` : ''}<small>${esc(p.m || '')}</small></li>`).join('')}</ul><p class="small">메모 기준이라 가기 전에 영업 확인하세요.</p>` : '<p class="small">동선 근처 후보가 없어요</p>'}</section>
+    ${foodHtml(d)}
   </div>`;
 }
 
