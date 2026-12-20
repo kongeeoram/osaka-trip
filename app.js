@@ -211,10 +211,12 @@ function buildMap() {
     Object.entries(layers).forEach(([k, l]) => {
       const day = D.days.find(x => x.d === k), segs = day.route && day.route.length ? day.route : [{ m: 'walk', c: l.pts.map(ll) }];
       const fc = m => ({ type: 'FeatureCollection', features: segs.filter(x => x.m === m).map(x => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: x.c } })) });
+      const tfc = { type: 'FeatureCollection', features: segs.filter(x => x.m !== 'walk').map(x => ({ type: 'Feature', properties: { m: x.m === 'bus' ? 'bus' : 'rail' }, geometry: { type: 'LineString', coordinates: x.c } })) };
+      map.addSource('t' + k, { type: 'geojson', data: tfc });
+      map.addLayer({ id: 't' + k, type: 'line', source: 't' + k, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['match', ['get', 'm'], 'bus', '#b07d00', '#2b2f36'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 4, 15, 8] } });
+      map.addLayer({ id: 'tw' + k, type: 'line', source: 't' + k, layout: { 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'm'], 'bus', '#ffd43b', '#ffffff'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.6, 15, 3.5], 'line-dasharray': [3, 3] } });
       map.addSource('r' + k, { type: 'geojson', data: fc('walk') });
-      map.addLayer({ id: 'r' + k, type: 'line', source: 'r' + k, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': l.color, 'line-width': 5, 'line-opacity': .75 } });
-      map.addSource('t' + k, { type: 'geojson', data: fc('transit') });
-      map.addLayer({ id: 't' + k, type: 'line', source: 't' + k, layout: { 'line-cap': 'round' }, paint: { 'line-color': l.color, 'line-width': 3, 'line-opacity': .55, 'line-dasharray': [1.5, 2] } });
+      map.addLayer({ id: 'r' + k, type: 'line', source: 'r' + k, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': l.color, 'line-width': 5, 'line-opacity': .8 } });
     });
     map.addSource('cand', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({ id: 'cand', type: 'circle', source: 'cand', layout: { visibility: candOn ? 'visible' : 'none' }, paint: { 'circle-radius': 8, 'circle-color': '#f06595', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
@@ -237,7 +239,7 @@ function showDay(k) {
   Object.entries(layers).forEach(([d, l]) => {
     const on = k === 'all' || k === d;
     l.mk.forEach(m => on ? m.addTo(map) : m.remove());
-    if (styleReady) ['r', 't'].forEach(x => map.setLayoutProperty(x + d, 'visibility', on ? 'visible' : 'none'));
+    if (styleReady) ['r', 't', 'tw'].forEach(x => map.setLayoutProperty(x + d, 'visibility', on ? 'visible' : 'none'));
   });
   const pts = k === 'all' ? Object.values(layers).flatMap(l => l.pts) : layers[k].fit;
   map.resize();
