@@ -200,3 +200,16 @@ input[type=checkbox]{flex:none}
 .offb{display:inline-block;margin-left:6px;font-size:11px;background:#868e96;color:#fff;border-radius:6px;padding:1px 6px}
 .tob{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;color:#7a4b00;background:#ffe08a;border-radius:6px;padding:1px 6px;vertical-align:1px}
 .top1{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:800;color:#fff;background:var(--maroon);border-radius:6px;padding:1px 7px;vertical-align:1px}
+.candBtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:inherit;font-weight:700;border:2px solid #f06595;background:#fff0f6;color:#c2255c;border-radius:999px;padding:6px 14px;cursor:pointer;touch-action:manipulation}
+.candBtn .dot{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #f06595}
+.candBtn[aria-pressed=true]{background:#f06595;color:#fff}
+.candBtn[aria-pressed=true] .dot{background:#fff;border-color:#fff}
+.res{margin-top:4px;font-size:13px;background:light-dark(#eef4ff,#1a2650);border-left:3px solid var(--maroon);border-radius:6px;padding:6px 8px}
+.res b{color:var(--maroon);margin-right:4px}
+#todoList li.clh{display:block;border:0;padding:14px 0 2px}
+#todoList li.clh h3{margin:0;font-size:16px}
+#todoList li.clh small{font-size:12px;font-weight:400;opacity:.7;margin-left:6px}
+.clb{flex:none;align-self:flex-start;font-size:11px;font-weight:700;color:#fff;background:#2f9e44;border-radius:6px;padding:2px 6px;margin:4px 8px 0 0;white-space:nowrap}
+#todoList li.cl{display:block}
+#todoList li.cl .clb{display:inline-block;margin:0 0 4px}
+li.cl.wait .clb{background:#868e96}

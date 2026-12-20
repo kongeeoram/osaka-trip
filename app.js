@@ -25,7 +25,7 @@ function notify(title, body) {
 /* ---------- 지금 알림 ---------- */
 function events() {
   const ev = [];
-  D.todos.forEach(t => ev.push({ kind: 'todo', id: t.id, due: J(t.due), r: t.r.map(J), t: t.t, n: t.n }));
+  D.todos.filter(t => t.by !== 'claude').forEach(t => ev.push({ kind: 'todo', id: t.id, due: J(t.due), r: t.r.map(J), t: t.t, n: t.n }));
   D.alerts.forEach((a, i) => ev.push({ kind: 'alert', id: 'a' + i, due: J(a.at), r: [J(a.at)], t: a.t }));
   return ev.sort((a, b) => a.due - b.due);
 }
@@ -70,6 +70,23 @@ function tick() {
 /* ---------- 지도·일정 (MapLibre + OpenFreeMap, 한국어 지명) ---------- */
 const ll = a => [a[1], a[0]];
 let styleReady = false;
+let candOn = load('ot.cand', false);
+function setCand(on, user) {
+  candOn = on; save('ot.cand', on);
+  const b = $('candT'); b.setAttribute('aria-pressed', on); $('candTxt').textContent = `카페·디저트 후보 57곳 ${on ? '지도에서 숨기기' : '지도에 보기'}`;
+  if (!styleReady) return;
+  ['cand', 'candL'].forEach(id => map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none'));
+  if (on && user) {
+    const all = allPlaces().filter(p => p.cand), bb = map.getBounds();
+    const inView = all.filter(p => bb.contains(ll(p.at))).length;
+    if (inView) toast(`지금 지도 안에 후보 ${inView}곳 (분홍 점, 누르면 이름)`);
+    else {
+      const c = map.getCenter(), near = all.map(p => ({ p, d: dist([c.lat, c.lng], p.at) })).sort((a, b) => a.d - b.d).slice(0, 5);
+      if (near.length) { const b2 = new maplibregl.LngLatBounds([c.lng, c.lat], [c.lng, c.lat]); near.forEach(x => b2.extend(ll(x.p.at))); map.fitBounds(b2, { padding: 50, maxZoom: 15, duration: 400 }); }
+      toast('지금 화면엔 후보가 없어서 가까운 후보가 보이게 지도를 넓혔어요');
+    }
+  }
+}
 const popup = html => new maplibregl.Popup({ offset: 30, maxWidth: '260px' }).setHTML(html);
 function pinEl(html, label) {
   const el = document.createElement('div');
@@ -196,13 +213,14 @@ function buildMap() {
       map.addLayer({ id: 'r' + k, type: 'line', source: 'r' + k, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': l.color, 'line-width': 4, 'line-opacity': .6 } });
     });
     map.addSource('cand', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-    map.addLayer({ id: 'cand', type: 'circle', source: 'cand', layout: { visibility: $('candT').checked ? 'visible' : 'none' }, paint: { 'circle-radius': 6, 'circle-color': '#f06595', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+    map.addLayer({ id: 'cand', type: 'circle', source: 'cand', layout: { visibility: candOn ? 'visible' : 'none' }, paint: { 'circle-radius': 8, 'circle-color': '#f06595', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+    map.addLayer({ id: 'candL', type: 'symbol', source: 'cand', minzoom: 13.5, layout: { visibility: candOn ? 'visible' : 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': '#c2255c', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } });
     map.on('click', 'cand', e => { const p = e.features[0].properties; popup(`<b>${esc(p.n)}</b><br>${esc(p.k)} 후보${p.m ? '<br>' + esc(p.m) : ''}<br><a href="${gmap(p.n)}" target="_blank" rel="noopener">구글 지도에서 열기</a>`).setLngLat(e.lngLat).addTo(map); });
     map.on('mouseenter', 'cand', () => map.getCanvas().style.cursor = 'pointer');
     map.on('mouseleave', 'cand', () => map.getCanvas().style.cursor = '');
     map.addSource('me500', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({ id: 'me500', type: 'fill', source: 'me500', paint: { 'fill-color': '#1971c2', 'fill-opacity': .08, 'fill-outline-color': '#1971c2' } });
-    styleReady = true;
+    styleReady = true; setCand(candOn);
     drawPlaces(); showDay(sel); drawMe();
   });
 }
@@ -344,7 +362,7 @@ function renderOv() {
     const mv = [...new Set(d.items.filter(i => i.mv && i.mv.fare).map(i => i.mv.line.replace(/ \(.*\)/, '').replace(/^방법 [①②③] /, '').replace(/ (신쾌속|쾌속)$/, '')))].map(esc).join(', ');
     return `<tr data-k="${d.d}" style="--c:${d.color}"><td><b>${esc(d.label)}</b></td><td><b class="where">${esc(d.title)}</b></td><td>${stars}</td><td>${mv}</td><td>${wxCell(d.d)}</td><td class="num2">${yen(dayFare(d))}</td></tr>`;
   }).join('');
-  const tf = D.days.reduce((a, d) => a + dayFare(d), 0), left = D.todos.filter(t => !done[t.id]).length;
+  const tf = D.days.reduce((a, d) => a + dayFare(d), 0), left = D.todos.filter(t => t.by !== 'claude' && !done[t.id]).length;
   $('ovFoot').textContent = `숙소 4박 히가시우메다 · 가는 편 KE729 12/22 07:20 · 오는 편 KE2122 12/26 20:20 · 교통비 합계 ${yen(tf)} · 남은 할 일 ${left}개 · 줄을 누르면 그날 탭이 열려요`;
 }
 $('ovBody').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (tr && D) { select(tr.dataset.k); $('plan').scrollIntoView(); } });
@@ -355,7 +373,7 @@ function renderPanel(k) {
   if (k === 'all') { el.innerHTML = '<p class="small">날짜를 누르면 그날 미리 준비할 것, 챙길 것, 장소별로 살 것이 나와요. 여행 중에는 그날 탭이 자동으로 열려요.</p>'; return; }
   const di = D.days.findIndex(d => d.d === k), d = D.days[di];
   const end = J(d.d + 'T23:59'), start = di ? J(D.days[di - 1].d + 'T23:59') : new Date(0);
-  const prep = D.todos.filter(t => J(t.due) > start && J(t.due) <= end).sort((a, b) => J(a.due) - J(b.due));
+  const prep = D.todos.filter(t => t.by !== 'claude' && J(t.due) > start && J(t.due) <= end).sort((a, b) => J(a.due) - J(b.due));
   const cb = (id, label, extra = '') => `<li><label class="${done[id] ? 'done' : ''}"><input type="checkbox" data-id="${id}" ${done[id] ? 'checked' : ''}><span>${label}${extra}</span></label></li>`;
   const w = WD[kst(J(d.d + 'T12:00')).getUTCDay()];
   const pts = layers[d.d] ? layers[d.d].fit : d.items.filter(i => i.at).map(i => i.at);
@@ -460,12 +478,14 @@ function renderSpend() {
 function renderTodos() {
   const now = new Date();
   const list = [...D.todos].sort((a, b) => J(a.due) - J(b.due));
-  $('todoList').innerHTML = list.map(t => {
+  const mine = list.filter(t => t.by !== 'claude'), cl = list.filter(t => t.by === 'claude');
+  const res = t => t.res ? `<div class="res"><b>알아본 결과</b> ${esc(t.res)}${t.ru ? ` <a href="${esc(t.ru)}" target="_blank" rel="noopener">원문</a>` : ''}</div>` : '';
+  $('todoList').innerHTML = mine.map(t => {
     const late = !done[t.id] && J(t.due) < now;
-    return `<li class="${done[t.id] ? 'done' : ''}"><input type="checkbox" id="c-${t.id}" data-id="${t.id}" ${done[t.id] ? 'checked' : ''} aria-label="${esc(t.t)}"><div><span class="due ${late ? 'late' : ''}">${fmt(J(t.due))}까지${late ? ' · 지남' : ''}</span><label class="tt" for="c-${t.id}" style="display:block">${esc(t.t)}</label>${t.n ? `<p class="n">${esc(t.n)}</p>` : ''}${t.u ? `<p class="n"><a href="${esc(t.u)}" target="_blank" rel="noopener">공식 페이지</a></p>` : ''}${t.copy ? `<button class="copy ghost" type="button" data-copy="${esc(t.n)}">영어 문장 복사</button>` : ''}</div></li>`;
-  }).join('');
-  const left = list.filter(t => !done[t.id]).length;
-  $('todoCount').textContent = `${list.length}개 중 ${left}개 남음 · 체크하면 알림도 꺼져요`;
+    return `<li class="${done[t.id] ? 'done' : ''}"><input type="checkbox" id="c-${t.id}" data-id="${t.id}" ${done[t.id] ? 'checked' : ''} aria-label="${esc(t.t)}"><div><span class="due ${late ? 'late' : ''}">${fmt(J(t.due))}까지${late ? ' · 지남' : ''}</span><label class="tt" for="c-${t.id}" style="display:block">${esc(t.t)}</label>${t.n ? `<p class="n">${esc(t.n)}</p>` : ''}${res(t)}${t.u ? `<p class="n"><a href="${esc(t.u)}" target="_blank" rel="noopener">공식 페이지</a></p>` : ''}${t.copy ? `<button class="copy ghost" type="button" data-copy="${esc(t.n)}">영어 문장 복사</button>` : ''}</div></li>`;
+  }).join('') + (cl.length ? `<li class="clh"><h3>Claude가 알아본 것 <small>체크할 필요 없어요</small></h3></li>` + cl.map(t => `<li class="cl ${t.st === 'done' ? 'ok' : 'wait'}"><span class="clb">${t.st === 'done' ? '확인 완료' : '확인 예정'} · Claude</span><div><span class="tt" style="display:block">${esc(t.t)}</span>${t.st !== 'done' ? `<span class="due">${fmt(J(t.due))}까지 다시 확인</span>` : ''}${res(t)}${t.u ? `<p class="n"><a href="${esc(t.u)}" target="_blank" rel="noopener">공식 페이지</a></p>` : ''}</div></li>`).join('') : '');
+  const left = mine.filter(t => !done[t.id]).length;
+  $('todoCount').textContent = `직접 할 일 ${mine.length}개 중 ${left}개 남음 · 체크하면 알림도 꺼져요`;
 }
 function tickList(el, items, prefix) {
   el.innerHTML = items.map((x, i) => { const id = prefix + i; return `<li><label class="${done[id] ? 'done' : ''}"><input type="checkbox" id="c-${id}" data-id="${id}" ${done[id] ? 'checked' : ''}><span>${esc(x)}</span></label></li>`; }).join('');
@@ -523,7 +543,7 @@ $('notifBtn').addEventListener('click', async () => {
   else toast('알림이 허용되지 않았어요. 브라우저 설정에서 허용할 수 있어요.');
 });
 $('geoBtn').addEventListener('click', startGeo);
-$('candT').addEventListener('change', e => { if (styleReady) map.setLayoutProperty('cand', 'visibility', e.target.checked ? 'visible' : 'none'); });
+$('candT').addEventListener('click', () => setCand(!candOn, true));
 $('meBtn').addEventListener('click', () => { if (!me) { startGeo(); return; } if (map) map.jumpTo({ center: ll(me), zoom: 16 }); });
 $('kmlFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importKml(f); e.target.value = ''; });
 

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
-<link rel="stylesheet" href="style.css?v=20261220t">
+<link rel="stylesheet" href="style.css?v=20261220v">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -123,7 +123,7 @@
     <div id="dayPanel"></div>
     <div class="planGrid">
       <div class="mapBox"><div id="map" aria-label="일정 지도"></div>
-        <div class="mapBar"><label><input type="checkbox" id="candT"> 카페·디저트 후보 57곳 보기</label><button type="button" class="ghost" id="meBtn">내 위치로</button></div>
+        <div class="mapBar"><button type="button" class="candBtn" id="candT" aria-pressed="false"><span class="dot"></span><span id="candTxt">카페·디저트 후보 57곳 지도에 보기</span></button><button type="button" class="ghost" id="meBtn">내 위치로</button></div>
         <p class="small" id="mapNote" hidden>배경 지도를 불러오지 못했어요. https://kongeeoram.github.io/osaka-trip/ 에서 열어 주세요.</p></div>
       <div id="dayList"></div>
     </div>
@@ -205,6 +205,6 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
-<script src="app.js?v=20261220t"></script>
+<script src="app.js?v=20261220v"></script>
 </body>
 </html>
