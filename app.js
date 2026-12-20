@@ -381,7 +381,7 @@ function renderPanel(k) {
   el.innerHTML = `<div class="wxbar" style="--c:${d.color}">${wxCell(d.d, 1)}<a class="small" href="${jmaUrl(wo)}" target="_blank" rel="noopener">일본 기상청 예보${WX[wo] ? ' · ' + fmt(new Date(WX[wo].at)) + ' 발표' : ''}</a></div><div class="panel" style="--c:${d.color}">
     <section><h3>미리 준비할 것</h3>${prep.length ? `<ul class="ticks">${prep.map(t => cb(t.id, esc(t.t), `<small>${fmt(J(t.due))}까지</small>`)).join('')}</ul>` : '<p class="small">없어요</p>'}</section>
     <section><h3>이날 챙길 것</h3><ul class="ticks">${(d.bring || []).map((x, i) => cb(`b${di}-${i}`, esc(x))).join('')}</ul></section>
-    <section><h3>장소별로 살 것</h3>${(d.buy || []).map((g, j) => `<p class="at">${esc(g.at)}</p><ul class="ticks">${g.i.map((x, i) => cb(`y${di}-${j}-${i}`, esc(x))).join('')}</ul>`).join('')}</section>
+    <section><h3>장소별로 살 것</h3>${(d.buy || []).map((g, j) => `<p class="at">${esc(g.at)}</p><ul class="ticks">${g.i.map((x, i) => cb(`y${di}-${j}-${i}`, itemHtml(x))).join('')}</ul>`).join('')}</section>
     ${foodHtml(d)}
   </div>`;
 }
@@ -487,8 +487,12 @@ function renderTodos() {
   const left = mine.filter(t => !done[t.id]).length;
   $('todoCount').textContent = `직접 할 일 ${mine.length}개 중 ${left}개 남음 · 체크하면 알림도 꺼져요`;
 }
+function itemHtml(x) {
+  if (typeof x === 'string') return esc(x);
+  return esc(x.t) + (x.img ? `<span class="pics">${x.img.map(m => `<a href="${esc(m.u)}" target="_blank" rel="noopener"><img src="${esc(m.src)}" alt="${esc(m.cap)}" loading="lazy"><small>${esc(m.cap)}<br>공식 제품 페이지</small></a>`).join('')}</span>` : '');
+}
 function tickList(el, items, prefix) {
-  el.innerHTML = items.map((x, i) => { const id = prefix + i; return `<li><label class="${done[id] ? 'done' : ''}"><input type="checkbox" id="c-${id}" data-id="${id}" ${done[id] ? 'checked' : ''}><span>${esc(x)}</span></label></li>`; }).join('');
+  el.innerHTML = items.map((x, i) => { const id = prefix + i; return `<li><label class="${done[id] ? 'done' : ''}"><input type="checkbox" id="c-${id}" data-id="${id}" ${done[id] ? 'checked' : ''}><span>${itemHtml(x)}</span></label></li>`; }).join('');
 }
 function renderPack() {
   $('packList').innerHTML = D.pack.map((g, gi) => `<section><h3>${esc(g.g)}</h3><ul class="ticks" id="pk${gi}"></ul></section>`).join('');

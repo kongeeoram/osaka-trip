@@ -938,9 +938,47 @@
     {
      "at": "돈키호테",
      "i": [
-      "⭐꼭 사기: 닛신 유부 라멘 — 아마 「日清のどん兵衛 きつねうどん」(돈베이 키츠네 우동, 유부 올라간 컵면). 직원에게 이 일본어 이름을 보여 주세요",
+      {
+       "t": "⭐꼭 사기: 닛신 돈베이 키츠네 우동 [西] 「日清のどん兵衛 きつねうどん [西]」 (유부 올라간 컵면, 서일본판)",
+       "img": [
+        {
+         "src": "img/donbei_kitsune_west.jpg",
+         "cap": "이 포장(초록 뚜껑, 西日本限定 표시)",
+         "u": "https://www.nissin.com/jp/product/items/13921/"
+        }
+       ]
+      },
       "캬베진 코와 (위장약)",
-      "무히 (벌레 물린 데 바르는 약)"
+      {
+       "t": "무히 ムヒ (벌레 물린 데·가려움에 바르는 약) — 셋 중 하나 고르기",
+       "img": [
+        {
+         "src": "img/muhi_s.jpg",
+         "cap": "ムヒS: 튜브 크림, 가장 기본형",
+         "u": "https://www.ikedamohando.co.jp/products/muhi-s.html"
+        },
+        {
+         "src": "img/l_muhi_s.jpg",
+         "cap": "液体ムヒS: 물약(바르는 병), 시원하고 붓기·빨개짐에",
+         "u": "https://www.ikedamohando.co.jp/products/l-muhi-s.html"
+        },
+        {
+         "src": "img/pokemuhi_s.jpg",
+         "cap": "ポケムヒS: 들고 다니기 좋은 작은 물약 15mL",
+         "u": "https://www.ikedamohando.co.jp/products/pokemuhi.html"
+        }
+       ]
+      },
+      {
+       "t": "시오콘부 「塩昆布」(塩こんぶ, 짭짤한 다시마 절임) — 슈퍼·돈키호테 반찬·건어물 코너",
+       "img": [
+        {
+         "src": "img/shiokombu_kurakon.jpg",
+         "cap": "くらこん 塩こんぶ: 파란 글씨 봉지, 가장 흔한 제품",
+         "u": "https://www.kurakon.jp/products/01/"
+        }
+       ]
+      }
      ]
     },
     {
@@ -2323,9 +2361,47 @@
   }
  ],
  "shop": [
-  "⭐꼭 사기: 닛신 유부 라멘 — 아마 「日清のどん兵衛 きつねうどん」(돈베이 키츠네 우동, 유부 올라간 컵면). 직원에게 이 일본어 이름을 보여 주세요",
+  {
+   "t": "⭐꼭 사기: 닛신 돈베이 키츠네 우동 [西] 「日清のどん兵衛 きつねうどん [西]」 (유부 올라간 컵면, 서일본판)",
+   "img": [
+    {
+     "src": "img/donbei_kitsune_west.jpg",
+     "cap": "이 포장(초록 뚜껑, 西日本限定 표시)",
+     "u": "https://www.nissin.com/jp/product/items/13921/"
+    }
+   ]
+  },
   "캬베진 코와 (위장약)",
-  "무히 (벌레 물린 데 바르는 약)",
+  {
+   "t": "무히 ムヒ (벌레 물린 데·가려움에 바르는 약) — 셋 중 하나 고르기",
+   "img": [
+    {
+     "src": "img/muhi_s.jpg",
+     "cap": "ムヒS: 튜브 크림, 가장 기본형",
+     "u": "https://www.ikedamohando.co.jp/products/muhi-s.html"
+    },
+    {
+     "src": "img/l_muhi_s.jpg",
+     "cap": "液体ムヒS: 물약(바르는 병), 시원하고 붓기·빨개짐에",
+     "u": "https://www.ikedamohando.co.jp/products/l-muhi-s.html"
+    },
+    {
+     "src": "img/pokemuhi_s.jpg",
+     "cap": "ポケムヒS: 들고 다니기 좋은 작은 물약 15mL",
+     "u": "https://www.ikedamohando.co.jp/products/pokemuhi.html"
+    }
+   ]
+  },
+  {
+   "t": "시오콘부 「塩昆布」(塩こんぶ, 짭짤한 다시마 절임) — 슈퍼·돈키호테 반찬·건어물 코너",
+   "img": [
+    {
+     "src": "img/shiokombu_kurakon.jpg",
+     "cap": "くらこん 塩こんぶ: 파란 글씨 봉지, 가장 흔한 제품",
+     "u": "https://www.kurakon.jp/products/01/"
+    }
+   ]
+  },
   "운동화 (신사이바시)",
   "리쿠로오지상 치즈케이크",
   "551호라이 (12/26)"
