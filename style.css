@@ -171,3 +171,15 @@ input[type=checkbox]{flex:none}
 #map.zin .pin .lbl{display:block}
 .me{width:18px;height:18px;border-radius:50%;background:#1971c2;border:3px solid #fff;box-shadow:0 0 0 2px rgba(25,113,194,.35)}
 .maplibregl-popup-content{font:14px/1.4 "IBM Plex Sans KR",sans-serif;color:#14213d;border-radius:12px}
+.tl li.mv.alt{opacity:.92}
+.tl li.mv.alt .line::before{content:"또는";display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#868e96;border-radius:6px;padding:1px 6px;margin-right:6px}
+.cands{margin-top:8px;background:light-dark(#fff6ef,#1f2a52);border:1px dashed light-dark(#ffc9b0,#3a4a85);border-radius:12px;padding:8px 10px}
+.cands .ch{margin:0 0 4px;font-size:12px;font-weight:700;color:var(--acc)}
+.cands ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tl .cands li{display:block;border-top:0;padding:6px 8px;border-radius:8px;background:light-dark(#fff,#16203f)}
+.tl .cands li.pick{box-shadow:inset 3px 0 0 var(--acc)}
+.cands .cn{font-weight:700;text-decoration:none}
+.cands .pk{margin-left:6px;font-size:11px;background:var(--acc);color:#fff;border-radius:6px;padding:1px 6px}
+.cands .mn{font-size:13px;margin-top:2px}
+.cands .hr{font-size:11.5px;opacity:.75;margin-top:1px}
+.plain small.mn{font-weight:600;opacity:1}

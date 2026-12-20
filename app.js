@@ -236,14 +236,17 @@ function select(k) {
   $('dayList').innerHTML = days.map(d => {
     let n = 0; const seen = new Set();
     return `<div class="day"><h3 style="color:${d.color}">${esc(d.label)} · ${esc(d.title)}</h3><p class="sub">${esc(d.sub)} <span class="small">(세부 초안)</span><br><span class="fare">이날 교통비 4명 ${yen(dayFare(d))}</span></p><ol class="tl">${d.items.map(it => {
-      if (it.mv) { const m = it.mv; return `<li class="mv ${m.by}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.t)}</span><div><div class="line"><span class="by">${({ train: '전철', subway: '지하철', bus: '버스', tram: '노면전차', walk: '도보' })[m.by] || ''}</span>${esc(m.line)}</div><div class="ft">${esc(m.from)} → ${esc(m.to)}</div><div class="m">${esc(m.min)}${m.fare ? ` · 1인 ${yen(m.fare)} × 4명 = <b>${yen(m.fare * 4)}</b>` : ''}${m.note ? ' · ' + esc(m.note) : ''}${m.src ? ` · <a href="${esc(m.src)}" target="_blank" rel="noopener">공식 요금</a>` : ''}</div></div></li>`; }
+      if (it.mv) { const m = it.mv; return `<li class="mv ${m.by}${m.alt ? ' alt' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.t)}</span><div><div class="line"><span class="by">${({ train: '전철', subway: '지하철', bus: '버스', tram: '노면전차', walk: '도보' })[m.by] || ''}</span>${esc(m.line)}</div><div class="ft">${esc(m.from)} → ${esc(m.to)}</div><div class="m">${esc(m.min)}${m.fare ? ` · 1인 ${yen(m.fare)} × 4명 = <b>${yen(m.fare * 4)}</b>` : ''}${m.note ? ' · ' + esc(m.note) : ''}${m.src ? ` · <a href="${esc(m.src)}" target="_blank" rel="noopener">공식 요금</a>` : ''}${m.tt ? ` · <a href="${esc(m.tt)}" target="_blank" rel="noopener">공식 시간표</a>` : ''}</div></div></li>`; }
       let num = '';
       if (it.at && !seen.has(it.at.join())) { seen.add(it.at.join()); n++; num = `<span class="num" style="background:${d.color};display:inline-grid;width:20px;height:20px;font-size:11px;border-width:1px;margin-right:6px;vertical-align:-3px">${n}</span>`; }
-      return `<li class="${it.star ? 'star' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.t)}</span><div><div class="p">${num}${it.at ? `<a href="${gmap(it.q || it.p)}" target="_blank" rel="noopener">${esc(it.p)}</a>` : esc(it.p)}</div>${it.m ? `<div class="m">${esc(it.m)}</div>` : ''}</div></li>`;
+      return `<li class="${it.star ? 'star' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.t)}</span><div><div class="p">${num}${it.at ? `<a href="${gmap(it.q || it.p)}" target="_blank" rel="noopener">${esc(it.p)}</a>` : esc(it.p)}</div>${it.m ? `<div class="m">${esc(it.m)}</div>` : ''}${it.c ? candBox(it.c) : ''}</div></li>`;
     }).join('')}</ol></div>`;
   }).join('');
   markRows();
   save('ot.sel', k);
+}
+function candBox(c) {
+  return `<div class="cands"><p class="ch">후보 ${c.length}곳 · 대표 메뉴</p><ul>${c.map(x => `<li class="${x.pick ? 'pick' : ''}"><a class="cn" href="${gmap(x.n.replace(/ ·.*$/, ''))}" target="_blank" rel="noopener">${esc(x.n)}</a>${x.pick ? '<span class="pk">고른 곳</span>' : ''}<div class="mn">${esc(x.menu)}</div><div class="hr">${esc(x.h || '')}${x.src ? ` · <a href="${esc(x.src)}" target="_blank" rel="noopener">공식</a>` : ' · 공식 정보 못 찾음'}</div></li>`).join('')}</ul></div>`;
 }
 function markRows() {
   const now = new Date(), rows = [...document.querySelectorAll('.tl li[data-at]')];
@@ -314,7 +317,7 @@ function renderOv() {
   const by = { train: '전철', subway: '지하철', bus: '버스', tram: '노면전차' };
   $('ovBody').innerHTML = D.days.map(d => {
     const stars = d.items.filter(i => i.star).map(i => esc(i.p.replace(/ \(.*\)/, ''))).join(', ');
-    const mv = [...new Set(d.items.filter(i => i.mv && i.mv.fare).map(i => i.mv.line.replace(/ \(.*\)/, '')))].map(esc).join(', ');
+    const mv = [...new Set(d.items.filter(i => i.mv && i.mv.fare).map(i => i.mv.line.replace(/ \(.*\)/, '').replace(/^방법 [①②③] /, '').replace(/ (신쾌속|쾌속)$/, '')))].map(esc).join(', ');
     return `<tr data-k="${d.d}" style="--c:${d.color}"><td><b>${esc(d.label)}</b></td><td><b class="where">${esc(d.title)}</b></td><td>${stars}</td><td>${mv}</td><td>${wxCell(d.d)}</td><td class="num2">${yen(dayFare(d))}</td></tr>`;
   }).join('');
   const tf = D.days.reduce((a, d) => a + dayFare(d), 0), left = D.todos.filter(t => !done[t.id]).length;
@@ -339,7 +342,7 @@ function renderPanel(k) {
     <section><h3>미리 준비할 것</h3>${prep.length ? `<ul class="ticks">${prep.map(t => cb(t.id, esc(t.t), `<small>${fmt(J(t.due))}까지</small>`)).join('')}</ul>` : '<p class="small">없어요</p>'}</section>
     <section><h3>이날 챙길 것</h3><ul class="ticks">${(d.bring || []).map((x, i) => cb(`b${di}-${i}`, esc(x))).join('')}</ul></section>
     <section><h3>장소별로 살 것</h3>${(d.buy || []).map((g, j) => `<p class="at">${esc(g.at)}</p><ul class="ticks">${g.i.map((x, i) => cb(`y${di}-${j}-${i}`, esc(x))).join('')}</ul>`).join('')}</section>
-    <section><h3>${w}요일에 여는 근처 카페·디저트 후보</h3>${near.length ? `<ul class="plain">${near.map(p => `<li><a href="${gmap(p.n)}" target="_blank" rel="noopener">${esc(p.n)}</a><small>${esc(p.m || '')}</small></li>`).join('')}</ul><p class="small">메모 기준이라 가기 전에 영업 확인하세요.</p>` : '<p class="small">동선 근처 후보가 없어요</p>'}</section>
+    <section><h3>${w}요일에 여는 근처 카페·디저트 후보</h3>${near.length ? `<ul class="plain">${near.map(p => `<li><a href="${gmap(p.n)}" target="_blank" rel="noopener">${esc(p.n)}</a>${p.menu ? `<small class="mn">${esc(p.menu)}</small>` : ''}<small>${esc(p.m || '')}</small></li>`).join('')}</ul><p class="small">메모 기준이라 가기 전에 영업 확인하세요.</p>` : '<p class="small">동선 근처 후보가 없어요</p>'}</section>
   </div>`;
 }
 
@@ -414,7 +417,7 @@ function importKml(file) {
 
 /* ---------- 교통비·쓴 돈 ---------- */
 const yen = n => '¥' + Math.round(n).toLocaleString('ko-KR');
-const legs = d => d.items.filter(i => i.mv && i.mv.fare);
+const legs = d => d.items.filter(i => i.mv && i.mv.fare && !i.mv.alt);
 const dayFare = d => legs(d).reduce((a, i) => a + i.mv.fare, 0) * 4;
 function renderCost() {
   const tot = D.days.reduce((a, d) => a + dayFare(d), 0), max = Math.max(...D.days.map(dayFare));
