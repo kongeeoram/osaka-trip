@@ -473,12 +473,14 @@ function renderCost() {
 }
 function renderSpend() {
   const sp = D.spend || [], tf = D.days.reduce((a, d) => a + dayFare(d), 0);
-  const tot = sp.reduce((a, x) => a + (+x.amt || 0), 0);
-  $('spendH').textContent = sp.length ? `쓴 돈 ${yen(tot)}` : '쓴 돈';
+  const tot = sp.reduce((a, x) => a + (+x.amt || 0), 0), totW = sp.reduce((a, x) => a + (+x.won || 0), 0);
+  const won = n => n.toLocaleString('ko-KR') + '원';
+  const both = (y, w) => [y || !w ? yen(y) : '', w ? won(w) : ''].filter(Boolean).join(' + ');
+  $('spendH').textContent = sp.length ? `쓴 돈 ${both(tot, totW)}` : '쓴 돈';
   $('spendList').innerHTML = `<div class="spendGrid">${D.days.map(d => {
-    const rows = sp.filter(x => x.d === d.d), sum = rows.reduce((a, x) => a + (+x.amt || 0), 0);
-    return `<section><h3 style="color:${d.color}">${esc(d.label)} ${esc(d.title)}</h3><p class="big">${rows.length ? yen(sum) : '아직 없음'}</p>${rows.length ? `<ul class="plain">${rows.map(x => `<li><span>${esc(x.what)}</span><b>${yen(+x.amt || 0)}</b></li>`).join('')}</ul>` : ''}<p class="small">교통비 예상 ${yen(dayFare(d))}</p></section>`;
-  }).join('')}</div><p class="total">지금까지 쓴 돈 <b>${yen(tot)}</b> · 교통비 예상 포함 <b>${yen(tot + tf)}</b></p>`;
+    const rows = sp.filter(x => x.d === d.d), sum = rows.reduce((a, x) => a + (+x.amt || 0), 0), sumW = rows.reduce((a, x) => a + (+x.won || 0), 0);
+    return `<section><h3 style="color:${d.color}">${esc(d.label)} ${esc(d.title)}</h3><p class="big">${rows.length ? both(sum, sumW) : '아직 없음'}</p>${rows.length ? `<ul class="plain">${rows.map(x => `<li><span>${esc(x.what)}</span><b>${x.won ? won(+x.won) : yen(+x.amt || 0)}</b></li>`).join('')}</ul>` : ''}<p class="small">교통비 예상 ${yen(dayFare(d))}</p></section>`;
+  }).join('')}</div><p class="total">지금까지 쓴 돈 <b>${both(tot, totW)}</b> · 엔화는 교통비 예상 포함 <b>${yen(tot + tf)}</b> (원화는 따로)</p>`;
 }
 
 /* ---------- 할 일·준비물·체크 ---------- */
