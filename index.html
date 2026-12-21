@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
-<link rel="stylesheet" href="style.css?v=20261221m">
+<link rel="stylesheet" href="style.css?v=20261221n">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -101,6 +101,23 @@
     <h2>한눈에 보기</h2>
     <table class="stack ovt"><thead><tr><th>날짜</th><th>어디</th><th>꼭 갈 곳</th><th>이동</th><th>날씨</th><th>교통비 (4명)</th></tr></thead><tbody id="ovBody"></tbody></table>
     <p class="small" id="ovFoot"></p>
+    <details class="fold" id="taxfree">
+      <summary>🧾 일본 면세(택스 프리) 받는 법 <small>누르면 펼쳐져요</small></summary>
+      <div class="foldIn">
+        <h4>출발 전 (인천에서)</h4>
+        <ul><li>가족 각자 여권 원본 확인. 면세는 <b>산 사람 본인 여권</b>으로만 돼요</li>
+        <li>Visit Japan Web에 가입하고 여권을 등록해 두면 12/26 간사이공항에서 휴대폰으로 면세 확인 가능 (안 해도 공항 기계로 가능)</li></ul>
+        <h4>일본에서 살 때</h4>
+        <ul><li>면세 표시가 있는 가게에서, 한 가게·하루 <b>5,000엔 이상</b>(세금 빼고)</li>
+        <li>계산할 때 여권 보여 주고 「タックスフリー(택스 프리)」</li>
+        <li>2026년 11월부터는 <b>세금까지 먼저 내고 나중에 돌려받는</b> 방식. 돌려받을 방법(카드 등)은 가게에서 등록하고 영수증 보관</li></ul>
+        <h4>12/26 간사이공항</h4>
+        <ul><li><b>짐 부치기 전에</b> 출발 로비의 면세 확인 기계(또는 Visit Japan Web)에서 산 사람 본인이 여권으로 확인</li>
+        <li>초록 화면이면 끝. 빨간 화면이면 세관에서 물건 보여 주기 → 면세 물건은 <b>한 가방에 모아 두기</b></li>
+        <li>확인 없이 출국하면 환급 못 받아요. 산 날부터 90일 안에 확인</li></ul>
+        <p class="small">확인 못 한 것: 면세 물건을 부치는 짐에 넣어도 되는지, 돌려받기까지 걸리는 기간.<br>출처: <a href="https://www.customs.go.jp/kaigairyoko/taxrefund/jpn.htm" target="_blank" rel="noopener">일본 세관</a> · <a href="https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00021.html" target="_blank" rel="noopener">관광청</a></p>
+      </div>
+    </details>
   </div>
 </section>
 
@@ -205,6 +222,6 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
-<script src="app.js?v=20261221m"></script>
+<script src="app.js?v=20261221n"></script>
 </body>
 </html>
