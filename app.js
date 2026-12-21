@@ -571,6 +571,61 @@ document.addEventListener('click', e => {
   document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
   setTimeout(() => { map.resize(); const bb = new maplibregl.LngLatBounds(ll(z[0]), ll(z[0])); z.forEach(p => bb.extend(ll(p))); map.fitBounds(bb, { padding: { top: 50, bottom: 90, left: 50, right: 50 }, maxZoom: 18, duration: 600 }); }, 450);
 });
+
+/* ---------- 여행 기록 (가족 비밀번호로 잠김) ---------- */
+const LOG = { key: null, data: null, day: null, urls: {} };
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function logKey(pw, meta) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(meta.salt), iterations: meta.it, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+}
+const logDec = (key, buf) => crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(0, 12) }, key, buf.slice(12));
+async function logOpen(pw) {
+  const meta = await (await fetch('log.enc?t=' + Date.now(), { cache: 'no-store' })).json();
+  let key;
+  if (pw) key = await logKey(pw, meta);
+  else { const s = localStorage.getItem('ot.logk'); if (!s) return false; key = await crypto.subtle.importKey('raw', b64(s), 'AES-GCM', true, ['decrypt']); }
+  const plain = await logDec(key, b64(meta.ct));
+  LOG.key = key; LOG.data = JSON.parse(new TextDecoder().decode(plain));
+  if (pw) { const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key)); localStorage.setItem('ot.logk', btoa(String.fromCharCode(...raw))); }
+  return true;
+}
+async function logPhoto(img) {
+  const u = img.dataset.u; if (LOG.urls[u]) { img.src = LOG.urls[u]; return; }
+  try { const buf = new Uint8Array(await (await fetch(u)).arrayBuffer()); const p = await logDec(LOG.key, buf); img.src = LOG.urls[u] = URL.createObjectURL(new Blob([p], { type: 'image/jpeg' })); } catch (e) { img.alt = '사진을 열지 못했어요'; }
+}
+function logRender() {
+  const L = LOG.data, tk = e => e.day + (/^\d/.test(e.time || '') ? e.time : '99');
+  const E = (L.entries || []).slice().sort((a, b) => tk(a).localeCompare(tk(b)));
+  const days = ['12-21', '12-22', '12-23', '12-24', '12-25', '12-26'];
+  const title = { '12-21': '짐 싸는 날', '12-22': '한국에서 고베로', '12-23': '교토', '12-24': '도톤보리', '12-25': '오사카의 크리스마스', '12-26': '오사카성, 그리고 집으로' };
+  const col = k => (D.days.find(d => d.d === '2026-' + k) || {}).color || '#e8590c';
+  if (!LOG.day) { const t = new Date(Date.now() + 9 * 3600e3).toISOString().slice(5, 10); const has = days.filter(k => E.some(e => e.day === k)); LOG.day = days.includes(t) ? t : (has[has.length - 1] || '12-22'); }
+  const k = LOG.day, es = E.filter(e => e.day === k), dd = (L.days || {})[k] || {};
+  const items = es.flatMap(e => e.items || []), sum = (f, c) => items.filter(f).reduce((a, i) => a + (+i[c] || 0), 0);
+  const eatY = sum(i => i.k === 'eat', 'yen'), fareY = sum(i => i.k === 'fare', 'yen'), fareW = sum(i => i.k === 'fare', 'won'), buyY = sum(i => !i.k, 'yen'), allW = sum(() => true, 'won'), allY = eatY + fareY + buyY;
+  const cell = (l, v) => `<div><dt>${l}</dt><dd>${v}</dd></div>`, y = n => '¥' + n.toLocaleString(), w = n => n.toLocaleString() + '원', no = '<span class="pre">기록 전</span>';
+  const places = new Set(es.map(e => e.place)).size;
+  $('logBody').innerHTML = `<div class="logChips">${days.map(d => `<button type="button" data-ld="${d}" aria-selected="${d === k}" style="--c:${col(d)}">${d.replace('12-', '12/')}${E.some(e => e.day === d) ? ' 📷' : ''}</button>`).join('')}</div>
+  <h3 class="logT" style="--c:${col(k)}">${k.replace('12-', '12/')} · ${esc(title[k] || '')}</h3>
+  <dl class="logNum">${cell('걸음 수', dd.steps ? (+dd.steps).toLocaleString() + '보' : no)}${cell('들른 곳', places + '곳')}${cell('먹는 데 쓴 돈', eatY ? y(eatY) : no)}${cell('교통비', [fareY ? y(fareY) : '', fareW ? w(fareW) : ''].filter(Boolean).join(' + ') || no)}${cell('쇼핑', buyY ? y(buyY) : no)}${cell('오늘 쓴 돈', [allY ? y(allY) : '', allW ? w(allW) : ''].filter(Boolean).join(' + ') || no)}</dl>
+  ${es.length ? `<ol class="logList">${es.map(e => `<li class="${e.star ? 'star' : ''}"><div class="lt">${esc(e.time || '')}</div><div class="lc"><h4>${esc(e.place || '')}</h4>${(e.photos || []).length ? `<div class="pola">${e.photos.map((p, i) => `<figure style="--r:${[-2.2, 1.8, -1, 2.4][i % 4]}deg"><img data-u="${esc(p.u)}" alt="${esc(p.alt || '')}" style="${p.pos ? 'object-position:' + esc(p.pos) : ''}"><figcaption>${esc(p.alt || '')}</figcaption></figure>`).join('')}</div>` : ''}${e.text ? `<p class="ltx">${esc(e.text)}</p>` : ''}${(e.items || []).length ? `<ul class="litems">${e.items.map(i => `<li><span>${i.k === 'eat' ? '🍙' : i.k === 'fare' ? '🚌' : '🛍'} ${esc(i.n)}</span><b>${i.yen ? y(+i.yen) : i.won ? w(+i.won) : ''}</b></li>`).join('')}</ul>` : ''}${(e.quotes || []).map(q => `<p class="lq"><b>${esc(q.who)}</b> “${esc(q.t)}”</p>`).join('')}</div></li>`).join('')}</ol>` : '<p class="small">아직 이날 기록이 없어요. 사진과 한 줄을 Claude에게 보내 주세요.</p>'}
+  <p class="small"><button type="button" id="logLockBtn" class="linkBtn">이 기기에서 다시 잠그기</button></p>`;
+  document.querySelectorAll('#logBody img[data-u]').forEach(logPhoto);
+}
+async function logInit() {
+  try { if (await logOpen()) { $('logLock').hidden = true; $('logBody').hidden = false; logRender(); } } catch (e) { localStorage.removeItem('ot.logk'); }
+}
+$('logForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('logErr').textContent = '여는 중…';
+  try { await logOpen($('logPw').value.trim()); $('logErr').textContent = ''; $('logLock').hidden = true; $('logBody').hidden = false; logRender(); }
+  catch (er) { $('logErr').textContent = '비밀번호가 맞지 않아요.'; }
+});
+$('logBody').addEventListener('click', e => {
+  const b = e.target.closest('[data-ld]'); if (b) { LOG.day = b.dataset.ld; logRender(); return; }
+  if (e.target.id === 'logLockBtn') { localStorage.removeItem('ot.logk'); LOG.key = LOG.data = null; $('logBody').hidden = true; $('logBody').innerHTML = ''; $('logLock').hidden = false; $('logPw').value = ''; }
+});
+logInit();
 }
 
 
