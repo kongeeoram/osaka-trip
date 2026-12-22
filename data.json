@@ -8792,7 +8792,17 @@
      "src": "https://kichikichi.com/reservation/",
      "rsv": "공식 예약 페이지에서 미리 예약",
      "q": "キチキチ オムライス",
-     "mu": "https://kichikichi.com/reservation/"
+     "mu": "https://tabelog.com/en/kyoto/A2601/A260301/26000226/dtlphotolst",
+     "ph": [
+      {
+       "src": "https://tblg.k-img.com/restaurant/images/Rvw/6466/640x640_rect_6466158.jpg",
+       "cap": "비프 스튜 (타베로그 가게 공식)"
+      },
+      {
+       "src": "https://tblg.k-img.com/restaurant/images/Rvw/6466/640x640_rect_6466159.jpg",
+       "cap": "오르되브르 모둠 (타베로그 가게 공식)"
+      }
+     ]
     },
     {
      "area": "니시키·시조 (점심 시간)",
@@ -8802,7 +8812,17 @@
      "h": "11–22시. 동선(가와라마치)에서 벗어남",
      "src": "https://www.mistore.jp/store/kyoto/shops/restaurant/obuya.html",
      "q": "京都おぶや 京都駅",
-     "mu": "https://www.mistore.jp/store/kyoto/shops/restaurant/obuya.html"
+     "mu": "https://tabelog.com/en/kyoto/A2601/A260101/26038047/dtlphotolst",
+     "ph": [
+      {
+       "src": "https://tblg.k-img.com/restaurant/images/Rvw/388368/640x640_rect_23b93566a1cec679f8399aeba94a7f2b.jpg",
+       "cap": "리뷰 사진 (타베로그)"
+      },
+      {
+       "src": "https://tblg.k-img.com/restaurant/images/Rvw/203604/640x640_rect_f79d363d557af6401e8d7900748a671e.jpg",
+       "cap": "리뷰 사진 (타베로그)"
+      }
+     ]
     },
     {
      "area": "기온·시조 (카페 시간)",
