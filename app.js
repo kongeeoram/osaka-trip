@@ -259,7 +259,7 @@ function select(k) {
   const days = k === 'all' ? D.days : D.days.filter(d => d.d === k);
   $('dayList').innerHTML = days.map(d => {
     let n = 0; const seen = new Set();
-    return `<div class="day"><h3 style="color:${d.color}">${esc(d.label)} · ${esc(d.title)}</h3><p class="sub">${esc(d.sub)} <span class="small">(세부 초안)</span><br><span class="fare">이날 교통비 4명 ${yen(dayFare(d))}</span></p><ol class="tl">${d.items.map(it => {
+    return `<div class="day"><h3 style="color:${d.color}">${esc(d.label)} · ${esc(d.title)}</h3><p class="sub">${esc(d.sub)} <span class="small">(세부 초안)</span><br><span class="fare">이날 교통비 4명 ${yen(dayFare(d))} · 1인 ${yen(dayFare(d) / 4)}</span></p><ol class="tl">${d.items.map(it => {
       if (it.mv) { const m = it.mv; return `<li class="mv ${m.by}${m.alt ? ' alt' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.tl || it.t)}</span><div>${m.was ? `<div class="was">원래 계획: <s>${esc(m.was)}</s></div>` : ''}<div class="line">${m.real ? '<span class="realb">실제로 간 길</span>' : ''}<span class="by">${({ train: '전철', subway: '지하철', bus: '버스', tram: '노면전차', walk: '도보', taxi: '택시', car: '자동차' })[m.by] || ''}</span>${esc(m.line)}</div><div class="ft">${esc(m.from)} → ${esc(m.to)}</div><div class="m">${esc(m.min)}${m.fare ? ` · 1인 ${yen(m.fare)} × 4명 = <b>${yen(m.fare * 4)}</b>` : ''}${m.note ? ' · ' + esc(m.note) : ''}${m.src ? ` · <a href="${esc(m.src)}" target="_blank" rel="noopener">공식 요금</a>` : ''}${m.tt ? ` · <a href="${esc(m.tt)}" target="_blank" rel="noopener">공식 시간표</a>` : ''}</div>${m.tlist ? `<div class="ttbox"><b>🕒 ${esc(m.tlist[0])}</b><ul>${m.tlist.slice(1).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}${m.steps ? `<ol class="wsteps">${m.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.links ? `<div class="m">${m.links.map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>`).join(' · ')}</div>` : ''}${m.zoom ? `<button type="button" class="zoomBtn" data-zoom="${esc(JSON.stringify(m.zoom))}" data-day="${d.d}">🗺 지도에서 이 길 크게 보기</button>` : ''}</div></li>`; }
       let num = '';
       if (it.at && !seen.has(it.at.join())) { seen.add(it.at.join()); n++; num = `<span class="num" style="background:${d.color};display:inline-grid;width:20px;height:20px;font-size:11px;border-width:1px;margin-right:6px;vertical-align:-3px">${n}</span>`; }
@@ -366,7 +366,7 @@ function renderOv() {
   $('ovBody').innerHTML = D.days.map(d => {
     const stars = d.items.filter(i => i.star).map(i => esc(i.p.replace(/ \(.*\)/, ''))).join(', ');
     const mv = [...new Set(d.items.filter(i => i.mv && i.mv.fare).map(i => i.mv.line.replace(/ \(.*\)/, '').replace(/^방법 [①②③] /, '').replace(/ (신쾌속|쾌속)$/, '')))].map(esc).join(', ');
-    return `<tr data-k="${d.d}" style="--c:${d.color}"><td><b>${esc(d.label)}</b></td><td><b class="where">${esc(d.title)}</b></td><td>${stars}</td><td>${mv}</td><td>${wxCell(d.d)}</td><td class="num2">${yen(dayFare(d))}</td></tr>`;
+    return `<tr data-k="${d.d}" style="--c:${d.color}"><td><b>${esc(d.label)}</b></td><td><b class="where">${esc(d.title)}</b></td><td>${stars}</td><td>${mv}</td><td>${wxCell(d.d)}</td><td class="num2">${yen(dayFare(d))}<br><small>1인 ${yen(dayFare(d) / 4)}</small></td></tr>`;
   }).join('');
   const tf = D.days.reduce((a, d) => a + dayFare(d), 0), left = D.todos.filter(t => t.by !== 'claude' && !done[t.id]).length;
   $('ovFoot').textContent = `숙소 4박 히가시우메다 · 가는 편 KE729 12/22 07:20 · 오는 편 KE2122 12/26 20:20 · 교통비 합계 ${yen(tf)} · 남은 할 일 ${left}개 · 줄을 누르면 그날 탭이 열려요`;
@@ -468,8 +468,8 @@ const legs = d => d.items.filter(i => i.mv && i.mv.fare && !i.mv.alt);
 const dayFare = d => legs(d).reduce((a, i) => a + i.mv.fare, 0) * 4;
 function renderCost() {
   const tot = D.days.reduce((a, d) => a + dayFare(d), 0), max = Math.max(...D.days.map(dayFare));
-  $('costH').textContent = `교통비 4명 ${yen(tot)}`;
-  $('costBars').innerHTML = D.days.map(d => `<div class="bar"><span>${esc(d.label.slice(0, 5))}</span><div class="b" style="width:${dayFare(d) / max * 100}%;background:${d.color}"></div><span class="v">${yen(dayFare(d))}</span><span class="x">${legs(d).map(i => esc(i.mv.line.replace(/ \(.*\)/, '')) + ' ' + yen(i.mv.fare)).join(' · ')}</span></div>`).join('');
+  $('costH').textContent = `교통비 4명 ${yen(tot)} · 1인 ${yen(tot / 4)}`;
+  $('costBars').innerHTML = D.days.map(d => `<div class="bar"><span>${esc(d.label.slice(0, 5))}</span><div class="b" style="width:${dayFare(d) / max * 100}%;background:${d.color}"></div><span class="v">${yen(dayFare(d))}<small>1인 ${yen(dayFare(d) / 4)}</small></span><span class="x">${legs(d).map(i => esc(i.mv.line.replace(/ \(.*\)/, '')) + ' ' + yen(i.mv.fare)).join(' · ')}</span></div>`).join('');
 }
 function renderSpend() {
   const sp = D.spend || [], tf = D.days.reduce((a, d) => a + dayFare(d), 0);
@@ -479,7 +479,7 @@ function renderSpend() {
   $('spendH').textContent = sp.length ? `쓴 돈 ${both(tot, totW)}` : '쓴 돈';
   $('spendList').innerHTML = `<div class="spendGrid">${D.days.map(d => {
     const rows = sp.filter(x => x.d === d.d), sum = rows.reduce((a, x) => a + (+x.amt || 0), 0), sumW = rows.reduce((a, x) => a + (+x.won || 0), 0);
-    return `<details class="spDay"><summary><span class="spL" style="color:${d.color}">${esc(d.label)} ${esc(d.title)}</span><span class="spT">${rows.length ? both(sum, sumW) : '아직 없음'}</span><span class="spA" aria-hidden="true">▾</span></summary><div class="spIn">${rows.length ? `<ul class="plain">${rows.map(x => `<li><span>${esc(x.what)}</span><b>${x.won ? won(+x.won) : yen(+x.amt || 0)}</b></li>`).join('')}</ul>` : '<p class="small">아직 기록이 없어요</p>'}<p class="small">교통비 예상 ${yen(dayFare(d))}</p></div></details>`;
+    return `<details class="spDay"><summary><span class="spL" style="color:${d.color}">${esc(d.label)} ${esc(d.title)}</span><span class="spT">${rows.length ? both(sum, sumW) : '아직 없음'}</span><span class="spA" aria-hidden="true">▾</span></summary><div class="spIn">${rows.length ? `<ul class="plain">${rows.map(x => `<li><span>${esc(x.what)}</span><b>${x.won ? won(+x.won) : yen(+x.amt || 0)}</b></li>`).join('')}</ul>` : '<p class="small">아직 기록이 없어요</p>'}<p class="small">교통비 예상 4명 ${yen(dayFare(d))} · 1인 ${yen(dayFare(d) / 4)}</p></div></details>`;
   }).join('')}</div><p class="total">지금까지 쓴 돈 <b>${both(tot, totW)}</b> · 엔화는 교통비 예상 포함 <b>${yen(tot + tf)}</b> (원화는 따로)</p>`;
 }
 
