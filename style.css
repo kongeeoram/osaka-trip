@@ -243,3 +243,5 @@ html,body{overflow-x:clip}body{padding-bottom:96px}
 .fph figure{width:150px}.fph img{width:150px;height:112px}
 .pola video{display:block;width:100%;max-height:420px;object-fit:contain;background:#111}
 .chkb{display:inline-block;font-size:11px;font-weight:700;color:#b35c00;background:#fff3e0;border:1px solid #ffcc80;border-radius:999px;padding:1px 7px;margin-left:4px}
+.mapLeg .lfs,.mapLeg .lfc{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0003;vertical-align:-2px;margin-right:4px}
+.mapLeg .lfs{background:#e8590c}.mapLeg .lfc{background:#9c36b5}

@@ -219,6 +219,12 @@ function buildMap() {
       map.addSource('r' + k, { type: 'geojson', data: fc('walk') });
       map.addLayer({ id: 'r' + k, type: 'line', source: 'r' + k, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': l.color, 'line-width': 5, 'line-opacity': .8 } });
     });
+    map.addSource('food', { type: 'geojson', data: foodGeo() });
+    map.addLayer({ id: 'foodC', type: 'circle', source: 'food', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 5, 15, 9], 'circle-color': ['match', ['get', 'k'], '식당', '#e8590c', '#9c36b5'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+    map.addLayer({ id: 'foodL', type: 'symbol', source: 'food', minzoom: 14, layout: { 'text-field': ['get', 's'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, 1], 'text-anchor': 'top', 'text-max-width': 8, 'text-allow-overlap': false }, paint: { 'text-color': ['match', ['get', 'k'], '식당', '#c2410c', '#862e9c'], 'text-halo-color': '#fff', 'text-halo-width': 1.8 } });
+    map.on('click', 'foodC', e => { const p = e.features[0].properties, at = JSON.parse(p.at); popup(`<b>${esc(p.n)}</b><br><small>${esc(p.k === '식당' ? '식당 후보' : '카페·간식 후보')}${p.to === '1' ? ' · 테이크아웃만' : ''}${p.rsv === '1' ? ' · 예약 필요' : ''}</small>${p.menu ? '<br>' + esc(p.menu) : ''}${p.h ? '<br><small>' + esc(p.h) + '</small>' : ''}${p.mm ? '<br><small>' + esc(p.mm) + '</small>' : ''}<br><a href="${me ? walkTo(me, at, p.q) : gmap(p.q || p.n)}" target="_blank" rel="noopener">${me ? '여기서 걸어가는 길' : '구글 지도에서 열기'}</a>`).setLngLat(e.lngLat).addTo(map); });
+    map.on('mouseenter', 'foodC', () => map.getCanvas().style.cursor = 'pointer');
+    map.on('mouseleave', 'foodC', () => map.getCanvas().style.cursor = '');
     map.addSource('cand', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({ id: 'cand', type: 'circle', source: 'cand', layout: { visibility: candOn ? 'visible' : 'none' }, paint: { 'circle-radius': 8, 'circle-color': '#f06595', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
     map.addLayer({ id: 'candL', type: 'symbol', source: 'cand', minzoom: 13.5, layout: { visibility: candOn ? 'visible' : 'none', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-max-width': 9 }, paint: { 'text-color': '#c2255c', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } });
@@ -231,6 +237,10 @@ function buildMap() {
     drawPlaces(); showDay(sel); drawMe();
   });
 }
+function foodGeo(k) {
+  if (!D) return { type: 'FeatureCollection', features: [] };
+  return { type: 'FeatureCollection', features: D.days.filter(d => !k || k === 'all' || k === d.d).flatMap(d => (d.food || []).filter(f => f.at).map(f => ({ type: 'Feature', properties: { n: f.n, s: f.n.replace(/ \(.*$/, '').replace(/ [^ ]*[一-龯ぁ-んァ-ヶ][^ ]*/g, '').slice(0, 14), k: f.k === '식당' ? '식당' : '카페', menu: f.menu || '', h: f.h || '', mm: f.mm || '', q: f.q || f.n, at: JSON.stringify(f.at), to: f.to ? '1' : '', rsv: f.rsv ? '1' : '', day: d.d }, geometry: { type: 'Point', coordinates: ll(f.at) } }))) };
+}
 function drawPlaces() {
   if (!styleReady) return;
   map.getSource('cand').setData({ type: 'FeatureCollection', features: allPlaces().filter(p => p.cand).map(p => ({ type: 'Feature', properties: { n: p.n, k: p.k, m: p.m || '' }, geometry: { type: 'Point', coordinates: ll(p.at) } })) });
@@ -242,6 +252,7 @@ function showDay(k) {
     l.mk.forEach(m => on ? m.addTo(map) : m.remove());
     if (styleReady) ['r', 't', 'tw'].forEach(x => map.setLayoutProperty(x + d, 'visibility', on ? 'visible' : 'none'));
   });
+  if (styleReady && map.getSource('food')) map.getSource('food').setData(foodGeo(k));
   const pts = k === 'all' ? Object.values(layers).flatMap(l => l.pts) : layers[k].fit;
   map.resize();
   if (pts.length) { const b = new maplibregl.LngLatBounds(ll(pts[0]), ll(pts[0])); pts.forEach(p => b.extend(ll(p))); map.fitBounds(b, { padding: 50, maxZoom: 15.5, duration: 0 }); }

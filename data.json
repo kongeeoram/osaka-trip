@@ -449,6 +449,10 @@
        "src": "https://www.nankinmachi.or.jp/storage/images/d40a2fcd658a918e5002d13dde7af3f5.jpg",
        "cap": "난킨마치 상점가 공식 사진"
       }
+     ],
+     "at": [
+      34.687693,
+      135.186843
      ]
     },
     {
@@ -472,6 +476,10 @@
        "src": "https://www.nankinmachi.or.jp/storage/images/beef1000%20-%20%E9%A0%83%E6%9C%AB%E5%BE%B9%EF%BC%88%E7%81%AF%E7%95%99%EF%BC%89.jpeg",
        "cap": "난킨마치 상점가 공식 사진"
       }
+     ],
+     "at": [
+      34.687873,
+      135.187658
      ]
     },
     {
@@ -495,6 +503,10 @@
        "src": "https://www.nankinmachi.or.jp/storage/images/%E6%B0%91%E7%94%9F3.JPG",
        "cap": "난킨마치 상점가 공식 사진"
       }
+     ],
+     "at": [
+      34.688169,
+      135.188441
      ]
     },
     {
@@ -528,6 +540,10 @@
        "src": "https://www.nankinmachi.or.jp/storage/images/36d457c1697eef728ece51f7d417e935.JPG",
        "cap": "난킨마치 상점가 공식 사진"
       }
+     ],
+     "at": [
+      34.688244,
+      135.188232
      ]
     },
     {
@@ -544,6 +560,10 @@
        "src": "https://www.nankinmachi.or.jp/storage/images/d40a2fcd658a918e5002d13dde7af3f5.jpg",
        "cap": "난킨마치 상점가 공식 사진"
       }
+     ],
+     "at": [
+      34.687693,
+      135.186843
      ]
     },
     {
@@ -563,6 +583,10 @@
        "src": "https://www.nankinmachi.or.jp/storage/images/YUNYUN-55%20-%20YUN%20YUN.jpg",
        "cap": "난킨마치 상점가 공식 사진"
       }
+     ],
+     "at": [
+      34.688041,
+      135.188645
      ]
     },
     {
@@ -587,6 +611,10 @@
        "src": "https://www.nankinmachi.or.jp/storage/images/estroyal_03.jpg",
        "cap": "난킨마치 상점가 공식 사진"
       }
+     ],
+     "at": [
+      34.688504,
+      135.18864
      ]
     },
     {
@@ -597,7 +625,10 @@
      "h": "가이드북 기준 9:30–19:30 (공식 미확인)",
      "q": "KOBE MILK 南京町",
      "to": 1,
-     "chk": 1
+     "at": [
+      34.688407,
+      135.189407
+     ]
     },
     {
      "area": "사카에마치·모토마치 (카페 시간)",
@@ -712,7 +743,11 @@
        "cap": "자색고구마 퀸아망 (타베로그)"
       }
      ],
-     "mu": "https://tabelog.com/en/hyogo/A2801/A280102/28006508/dtlphotolst"
+     "mu": "https://tabelog.com/en/hyogo/A2801/A280102/28006508/dtlphotolst",
+     "at": [
+      34.689563,
+      135.189096
+     ]
     },
     {
      "area": "하버랜드 umie (간식 시간)",
@@ -731,14 +766,23 @@
        "cap": "리뷰 사진 (타베로그)"
       }
      ],
-     "mu": "https://tabelog.com/en/hyogo/A2801/A280102/28040324/dtlphotolst"
+     "mu": "https://tabelog.com/en/hyogo/A2801/A280102/28040324/dtlphotolst",
+     "at": [
+      34.679677,
+      135.184734
+     ],
+     "mm": "umie 모자이크 건물 안(정확한 층 위치는 가게 안내 확인)"
     },
     {
      "area": "하버랜드 umie (간식 시간)",
      "k": "식당",
      "n": "노스몰 4층 푸드코트",
      "menu": "여러 가게가 모인 푸드코트",
-     "q": "umie ノースモール フードコート"
+     "q": "umie ノースモール フードコート",
+     "at": [
+      34.679907,
+      135.182288
+     ]
     },
     {
      "area": "하버랜드 umie (간식 시간)",
@@ -757,7 +801,12 @@
        "src": "https://maccha-house.com/1178/wp-content/uploads/sites/6/2023/01/%EF%BD%B8%EF%BE%9A%EF%BD%B0%EF%BE%8C%EF%BE%9F_%E3%81%BB%E3%81%86%E3%81%98%E8%8C%B6-%E5%88%87%E3%82%8A%E6%8A%9C%E3%81%8D.jpg",
        "cap": "호지차 크레페 (공식)"
       }
-     ]
+     ],
+     "at": [
+      34.679616,
+      135.184568
+     ],
+     "mm": "umie 모자이크 건물 안(정확한 층 위치는 가게 안내 확인)"
     },
     {
      "area": "하버랜드 umie (간식 시간)",
@@ -777,7 +826,12 @@
        "cap": "리뷰 사진 (타베로그)"
       }
      ],
-     "mu": "https://tabelog.com/en/hyogo/A2801/A280102/28026922/dtlphotolst"
+     "mu": "https://tabelog.com/en/hyogo/A2801/A280102/28026922/dtlphotolst",
+     "at": [
+      34.679616,
+      135.184568
+     ],
+     "mm": "umie 모자이크 건물 안(정확한 층 위치는 가게 안내 확인)"
     },
     {
      "area": "하버랜드 umie (간식 시간)",
@@ -8402,8 +8456,8 @@
       "카페"
      ],
      "at": [
-      34.99935,
-      135.7612
+      34.999998,
+      135.763271
      ],
      "q": "麺屋猪一 離れ 京都市下京区高辻通堺町西入泉正寺町463",
      "star": 1,
@@ -8593,6 +8647,10 @@
        "src": "https://tblg.k-img.com/restaurant/images/Rvw/396053/640x640_rect_235f22a43f84f60d51e502068b36f805.jpg",
        "cap": "차슈 (타베로그)"
       }
+     ],
+     "at": [
+      34.999998,
+      135.763271
      ]
     },
     {
@@ -8669,8 +8727,8 @@
      "src": "https://maccha-house.com/1174/",
      "q": "MACCHA HOUSE 抹茶館 京都河原町 河原町通四条上ル米屋町382-2",
      "at": [
-      35.0047,
-      135.7691
+      35.004489,
+      135.769477
      ],
      "mu": "https://maccha-house.com/1174/",
      "ph": [
@@ -8693,8 +8751,8 @@
      "src": "https://maccha-house.com/cr1363/",
      "q": "MACCHA HOUSE 抹茶館 京都祇園四条 四条通大和大路西入中之町206",
      "at": [
-      35.0037,
-      135.7735
+      35.003583,
+      135.772578
      ],
      "mu": "https://maccha-house.com/cr1363/",
      "ph": [
@@ -8717,8 +8775,8 @@
      "h": "10:30–20:30 (LO 19:30), 부정기 휴무",
      "src": "https://www.giontsujiri.co.jp/store/saryotsujiri-honten/",
      "at": [
-      35.0035,
-      135.7744
+      35.003702,
+      135.774477
      ],
      "mu": "https://www.giontsujiri.co.jp/store/saryotsujiri-honten/",
      "ph": [
@@ -8761,8 +8819,8 @@
      "src": "https://www.giontsujiri.co.jp/store/giontsujiri-honten/",
      "to": 1,
      "at": [
-      35.0035,
-      135.7744
+      35.003702,
+      135.774477
      ],
      "q": "祇園辻利 祇園本店 四条通祇園町南側573-3",
      "mu": "https://www.giontsujiri.co.jp/store/giontsujiri-honten/"
@@ -17102,7 +17160,11 @@
        "cap": "레어 치즈케이크 (공식)"
       }
      ],
-     "mu": "https://www.harbs.co.jp/menu_cake"
+     "mu": "https://www.harbs.co.jp/menu_cake",
+     "at": [
+      34.66162,
+      135.501804
+     ]
     },
     {
      "area": "난바 (간식 시간)",
@@ -17122,7 +17184,11 @@
        "cap": "토로~리 푸딩 (공식)"
       }
      ],
-     "mu": "https://www.rikuro.co.jp/cheesecake/"
+     "mu": "https://www.rikuro.co.jp/cheesecake/",
+     "at": [
+      34.666142,
+      135.501503
+     ]
     },
     {
      "area": "구로몬·도톤보리",
@@ -18800,7 +18866,11 @@
        "cap": "레어 치즈케이크 (공식)"
       }
      ],
-     "mu": "https://www.harbs.co.jp/menu_cake"
+     "mu": "https://www.harbs.co.jp/menu_cake",
+     "at": [
+      34.701295,
+      135.496069
+     ]
     },
     {
      "area": "우메다",
@@ -18831,7 +18901,11 @@
        "cap": "레어 치즈케이크 (공식)"
       }
      ],
-     "mu": "https://www.harbs.co.jp/menu_cake"
+     "mu": "https://www.harbs.co.jp/menu_cake",
+     "at": [
+      34.701295,
+      135.496069
+     ]
     }
    ],
    "route": [
@@ -21985,7 +22059,11 @@
        "cap": "레어 치즈케이크 (공식)"
       }
      ],
-     "mu": "https://www.harbs.co.jp/menu_cake"
+     "mu": "https://www.harbs.co.jp/menu_cake",
+     "at": [
+      34.701295,
+      135.496069
+     ]
     },
     {
      "area": "우메다 (점심 시간)",
@@ -21996,7 +22074,11 @@
      "src": "https://chiikawabakery.jp/reservation/",
      "rsv": "우선 입장권 예약제 (12월분 완매)",
      "q": "ちいかわベーカリー OSAKA KITTE大阪",
-     "mu": "https://chiikawabakery.jp/reservation/"
+     "mu": "https://chiikawabakery.jp/reservation/",
+     "at": [
+      34.70073,
+      135.494583
+     ]
     },
     {
      "area": "우메다 (점심 시간)",
@@ -22020,7 +22102,10 @@
       }
      ],
      "mu": "https://www.551horai.co.jp/menu/butaman/",
-     "chk": 1
+     "at": [
+      34.702362,
+      135.49601
+     ]
     },
     {
      "area": "우메다 (점심 시간)",
