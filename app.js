@@ -409,6 +409,7 @@ function renderPanel(k) {
 
 /* ---------- 내 근처 ---------- */
 function allPlaces() {
+  if (!D) return [];
   const list = [], seen = new Set();
   const add = (n, k, at, cand, m, q) => { const key = n + at.join(); if (seen.has(key)) return; seen.add(key); list.push({ n, k, at, cand, m: m || '', q }); };
   D.days.forEach(d => d.items.forEach(it => it.at && add(it.p, d.label + ' 일정', it.at, false, '', it.q)));
