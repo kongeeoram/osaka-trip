@@ -185,6 +185,7 @@ function circlePoly(c, r) {
 function buildMap() {
   if (!window.maplibregl) { $('map').innerHTML = '<p style="padding:16px">지도를 불러오지 못했어요. 인터넷 연결을 확인하세요.</p>'; return; }
   map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [135.45, 34.75], zoom: 8, attributionControl: { compact: true }, localIdeographFontFamily: '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif' });
+  map.on('dragstart', () => { follow = false; });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
   map.on('zoom', () => $('map').classList.toggle('zin', map.getZoom() >= 13.5));
   map.on('error', e => { if (/tile|style|source/i.test(String(e?.error?.message || ''))) $('mapNote').hidden = false; });
@@ -247,7 +248,7 @@ function showDay(k) {
 }
 function drawMe() {
   if (!map || !me) return;
-  if (!meMarker) { const el = document.createElement('div'); el.className = 'me'; meMarker = new maplibregl.Marker({ element: el }).setLngLat(ll(me)).setPopup(popup('내 위치')).addTo(map); }
+  if (!meMarker) { const el = document.createElement('div'); el.className = 'me'; el.innerHTML = '<i></i>'; meMarker = new maplibregl.Marker({ element: el }).setLngLat(ll(me)).setPopup(popup('내 위치')).addTo(map); }
   else meMarker.setLngLat(ll(me));
   if (styleReady) map.getSource('me500').setData(circlePoly(me, 500));
 }
@@ -402,7 +403,7 @@ function allPlaces() {
   D.days.forEach(d => (d.food || []).forEach(f => f.at && add(f.n, d.label + ' 먹을 곳 후보', f.at, true, [f.menu, f.h].filter(Boolean).join(' · '), f.q)));
   D.places.forEach(p => add(p.n, p.k, p.at, true, p.m));
   load('ot.kml', []).forEach(p => add(p.n, p.k || '마이맵', p.at, true, p.m));
-  $('placeCount').textContent = list.length;
+  const pc = $('placeCount'); if (pc) pc.textContent = list.length;
   return list;
 }
 function dist(a, b) {
@@ -432,17 +433,29 @@ function renderNear() {
   });
   save('ot.inside', inside);
 }
-function startGeo() {
-  if (!('geolocation' in navigator)) { $('geoState').textContent = '이 브라우저는 위치를 지원하지 않아요.'; return; }
+let geoW = null, follow = false;
+function startGeo(fromMap) {
+  if (!('geolocation' in navigator)) { $('geoState').textContent = '이 브라우저는 위치를 지원하지 않아요.'; toast('이 브라우저는 위치를 지원하지 않아요.'); return; }
+  if (fromMap === true) follow = true;
+  if (geoW !== null) { if (me && map && follow) map.easeTo({ center: ll(me), zoom: Math.max(map.getZoom(), 16) }); return; }
   $('geoState').textContent = '위치 찾는 중…';
-  navigator.geolocation.watchPosition(pos => {
+  if (fromMap === true) toast('내 위치 찾는 중… 위치 허용을 눌러 주세요');
+  let first = true;
+  geoW = navigator.geolocation.watchPosition(pos => {
     me = [pos.coords.latitude, pos.coords.longitude];
+    try { localStorage.setItem('ot.geo', '1'); } catch (e) {}
     $('geoState').textContent = `등록 장소 ${allPlaces().length}곳 · 위치 켜짐 (정확도 약 ${Math.round(pos.coords.accuracy)}m)`;
+    $('meBtn').classList.add('on');
     drawMe();
+    if (map && follow) map.easeTo(first ? { center: ll(me), zoom: Math.max(map.getZoom(), 16) } : { center: ll(me) });
+    first = false;
     renderNear();
-  }, err => { $('geoState').textContent = err.code === 1 ? '위치 권한이 꺼져 있어요. 브라우저 설정에서 이 사이트 위치를 허용해 주세요.' : '위치를 찾지 못했어요.'; }, { enableHighAccuracy: true, maximumAge: 20000, timeout: 30000 });
+  }, err => {
+    const m = err.code === 1 ? '위치 권한이 꺼져 있어요. 주소창 왼쪽 자물쇠(또는 ⋮ → 설정 → 사이트 설정 → 위치)에서 이 사이트 위치를 허용하고, 휴대폰 위치(GPS)도 켜 주세요.' : '위치를 찾지 못했어요. 휴대폰 위치(GPS)가 켜져 있는지 봐 주세요.';
+    $('geoState').textContent = m; toast(m);
+    if (err.code === 1) { navigator.geolocation.clearWatch(geoW); geoW = null; try { localStorage.removeItem('ot.geo'); } catch (e) {} }
+  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
   $('geoBtn').textContent = '위치 켜짐';
-  if (map) { document.getElementById('near').scrollIntoView(); }
 }
 function importKml(file) {
   if (/\.kmz$/i.test(file.name)) { toast('KMZ는 못 읽어요. 내보낼 때 「KML로 내보내기」에 체크해 주세요.'); return; }
@@ -557,9 +570,13 @@ $('notifBtn').addEventListener('click', async () => {
   if (p === 'granted') { $('notifBtn').textContent = '이 기기 알림 켜짐'; notify('알림이 켜졌어요', '페이지를 열어 둔 동안 할 일 시간에 알려 드려요'); }
   else toast('알림이 허용되지 않았어요. 브라우저 설정에서 허용할 수 있어요.');
 });
-$('geoBtn').addEventListener('click', startGeo);
+$('geoBtn').addEventListener('click', () => startGeo(false));
 $('candT').addEventListener('click', () => setCand(!candOn, true));
-$('meBtn').addEventListener('click', () => { if (!me) { startGeo(); return; } if (map) map.jumpTo({ center: ll(me), zoom: 16 }); });
+$('meBtn').addEventListener('click', () => startGeo(true));
+try {
+  if (localStorage.getItem('ot.geo') === '1') startGeo(false);
+  else if (navigator.permissions) navigator.permissions.query({ name: 'geolocation' }).then(p => { if (p.state === 'granted') startGeo(false); }).catch(() => {});
+} catch (e) {}
 $('kmlFile').addEventListener('change', e => { const f = e.target.files[0]; if (f) importKml(f); e.target.value = ''; });
 
 fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })

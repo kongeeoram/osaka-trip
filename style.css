@@ -169,7 +169,11 @@ input[type=checkbox]{flex:none}
 .pin .pinb{position:absolute;left:0;top:0}
 .pin .lbl{position:absolute;left:30px;top:2px;white-space:nowrap;background:rgba(255,255,255,.94);box-shadow:0 1px 3px rgba(0,0,0,.25);font:600 12px/1.2 "IBM Plex Sans KR",sans-serif;color:#14213d;padding:2px 6px;border-radius:6px;display:none;pointer-events:none}
 #map.zin .pin .lbl{display:block}
-.me{width:18px;height:18px;border-radius:50%;background:#1971c2;border:3px solid #fff;box-shadow:0 0 0 2px rgba(25,113,194,.35)}
+.me{position:relative;width:22px;height:22px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);z-index:5}
+.me i{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(26,115,232,.35);animation:mePulse 2s ease-out infinite;pointer-events:none}
+@keyframes mePulse{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
+.maplibregl-marker:has(.me){z-index:5}
+#meBtn{font-weight:700}#meBtn.on{background:#1a73e8;color:#fff;border-color:#1a73e8}
 .maplibregl-popup-content{font:14px/1.4 "IBM Plex Sans KR",sans-serif;color:#14213d;border-radius:12px}
 .tl li.mv.alt{opacity:.92}
 .tl li.mv.alt .line::before{content:"또는";display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#868e96;border-radius:6px;padding:1px 6px;margin-right:6px}
