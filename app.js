@@ -280,19 +280,21 @@ function foodOf(d, k) {
     .map(p => ({ area: '동선 근처 (내 지도 후보, 메모 기준)', k, n: p.n, menu: p.menu || '', h: `동선에서 약 ${Math.round(p.dd / 50) * 50}m · ${p.m || ''}`, q: p.n, to: p.to })) : [];
   return own.concat(mine);
 }
+let foodOpen = false;
+document.addEventListener('toggle', e => { if (e.target.id === 'food') foodOpen = e.target.open; }, true);
 function foodHtml(d) {
   const w = WD[kst(J(d.d + 'T12:00')).getUTCDay()];
   const list = foodOf(d, foodTab), groups = {};
   list.forEach(f => (groups[f.area] = groups[f.area] || []).push(f));
-  return `<section class="food" id="food"><h3>먹을 곳 후보 <small>전부 후보예요. 동선 따라 가다가 끌리는 곳으로</small></h3>
+  return `<details class="food fold" id="food"${foodOpen ? ' open' : ''}><summary><h3>🍜 먹을 곳 후보 <b class="fcnt">${foodOf(d, '식당').length + foodOf(d, '카페').length}곳</b> <small>누르면 펼쳐져요</small></h3></summary><div class="foodIn">
     <div class="ftabs" role="tablist">${['식당', '카페'].map(k => `<button type="button" role="tab" data-ft="${k}" aria-selected="${k === foodTab}">${FOODK[k]} ${FOODN[k]} <b>${foodOf(d, k).length}</b></button>`).join('')}</div>
     ${d.foodNote ? `<p class="small">${esc(d.foodNote)}</p>` : ''}
-    ${list.length ? Object.entries(groups).map(([a, fs]) => `<p class="at">${esc(a)}</p><ul class="flist">${fs.map(f => `<li class="${f.off ? 'off' : ''}"><div class="fn"><a href="${gmap(f.q || f.n)}" target="_blank" rel="noopener">${esc(f.n)}</a>${f.top ? `<span class="top1">${f.top === 1 ? '1순위' : esc(f.top)}</span>` : ''}${f.rsv ? `<span class="rsv">예약 필요</span>` : ''}${f.to ? `<span class="tob">테이크아웃만</span>` : ''}${f.off ? `<span class="offb">${w}요일 휴무</span>` : ''}</div>${f.menu ? `<div class="mn">${esc(f.menu)}</div>` : ''}${f.rsv ? `<div class="rsvn">예약: ${esc(f.rsv)}</div>` : ''}<div class="hr">${esc(f.h || '')}${f.src ? ` · <a href="${esc(f.src)}" target="_blank" rel="noopener">공식</a>` : ''}</div></li>`).join('')}</ul>`).join('') : '<p class="small">이날 이 종류 후보는 아직 없어요</p>'}
-  </section>`;
+    ${list.length ? Object.entries(groups).map(([a, fs]) => `<p class="at">${esc(a)}</p><ul class="flist">${fs.map(f => `<li class="${f.off ? 'off' : ''}"><div class="fn"><a href="${gmap(f.q || f.n)}" target="_blank" rel="noopener">${esc(f.n)}</a>${f.top ? `<span class="top1">${f.top === 1 ? '1순위' : esc(f.top)}</span>` : ''}${f.rsv ? `<span class="rsv">예약 필요</span>` : ''}${f.to ? `<span class="tob">테이크아웃만</span>` : ''}${f.off ? `<span class="offb">${w}요일 휴무</span>` : ''}</div>${f.menu ? `<div class="mn">${esc(f.menu)}</div>` : ''}${(f.ph || []).length ? `<div class="fph">${f.ph.map(p => `<figure><img src="${esc(p.src)}" alt="${esc(p.cap)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption>${esc(p.cap)}</figcaption></figure>`).join('')}</div>` : ''}${f.mu ? `<div class="hr"><a href="${esc(f.mu)}" target="_blank" rel="noopener">📷 메뉴 사진 보기 (공식)</a></div>` : ''}${f.rsv ? `<div class="rsvn">예약: ${esc(f.rsv)}</div>` : ''}<div class="hr">${esc(f.h || '')}${f.src ? ` · <a href="${esc(f.src)}" target="_blank" rel="noopener">공식</a>` : ''}</div></li>`).join('')}</ul>`).join('') : '<p class="small">이날 이 종류 후보는 아직 없어요</p>'}
+  </div></details>`;
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-ft],[data-eat]'); if (!t) return;
-  foodTab = t.dataset.ft || t.dataset.eat;
+  foodTab = t.dataset.ft || t.dataset.eat; foodOpen = true;
   if (t.dataset.day && t.dataset.day !== sel) select(t.dataset.day); else renderPanel(sel);
   if (t.dataset.eat) $('food')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
