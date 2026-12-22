@@ -430,7 +430,8 @@
      "h": "11:30–21:00, 연중무휴, 예약 불가 (타베로그 기준, 비공식). 공식 사이트는 확인 못 함",
      "src": "",
      "q": "レッドロック 三宮本店",
-     "top": 1
+     "top": 1,
+     "mu": "https://s.tabelog.com/en/hyogo/A2801/A280101/28039607/dtlphotolst/?type=3"
     },
     {
      "area": "난킨마치 (간식 시간 · 레드록 줄이 길면 점심)",
@@ -700,7 +701,21 @@
      "h": "8:00–23:00 (LO 22:00), 예약 없음·회전 빠름",
      "src": "https://byo.co.jp/dashichazuke-en/menu.html",
      "q": "だし茶漬け えん エキマルシェ大阪",
-     "mu": "https://byo.co.jp/dashichazuke-en/menu.html"
+     "mu": "https://byo.co.jp/dashichazuke-en/menu.html",
+     "ph": [
+      {
+       "src": "https://byo.co.jp/Portals/0/09dashichazuke/menuimg01.jpg",
+       "cap": "도미 다시차즈케 (공식)"
+      },
+      {
+       "src": "https://byo.co.jp/Portals/0/09dashichazuke/menuimg2306_01.jpg",
+       "cap": "명란·다카나 (공식)"
+      },
+      {
+       "src": "https://byo.co.jp/Portals/0/09dashichazuke/menuimg2507_01.jpg",
+       "cap": "시라스·매실 (공식)"
+      }
+     ]
     }
    ],
    "foodNote": "12/22(화)에 쉬는 곳: 파티스리 아키토, 몽플류, 베이커리 리키",
@@ -8647,7 +8662,8 @@
      "h": "매일 11:00–14:30, 17:30–21:00, 수요일도 영업, 쉬는 날 부정기 (가게가 관리하는 타베로그 페이지 기준). 예약 안 받음, 카드·전자머니만(현금 불가)",
      "q": "麺屋猪一 離れ",
      "src": "https://tabelog.com/kyoto/A2601/A260201/26029810/",
-     "top": "확정"
+     "top": "확정",
+     "mu": "https://tabelog.com/kyoto/A2601/A260201/26029810/"
     },
     {
      "area": "니시키·시조 (점심 시간)",
@@ -8657,7 +8673,8 @@
      "h": "12/23 점심 예약 달력 \"Open\". 좌석 예약비 1인 $13, 환불 없음",
      "src": "https://kichikichi.com/reservation/",
      "rsv": "공식 예약 페이지에서 미리 예약",
-     "q": "キチキチ オムライス"
+     "q": "キチキチ オムライス",
+     "mu": "https://kichikichi.com/reservation/"
     },
     {
      "area": "니시키·시조 (점심 시간)",
@@ -8666,7 +8683,8 @@
      "menu": "오차즈케",
      "h": "11–22시. 동선(가와라마치)에서 벗어남",
      "src": "https://www.mistore.jp/store/kyoto/shops/restaurant/obuya.html",
-     "q": "京都おぶや 京都駅"
+     "q": "京都おぶや 京都駅",
+     "mu": "https://www.mistore.jp/store/kyoto/shops/restaurant/obuya.html"
     },
     {
      "area": "기온·시조 (카페 시간)",
@@ -8679,6 +8697,17 @@
      "at": [
       35.0036,
       135.7689
+     ],
+     "mu": "https://tokichi.jp/pages/shijyo-store-page",
+     "ph": [
+      {
+       "src": "https://tokichi.jp/cdn/shop/files/shijo_top_202310_12.jpg?v=1697014385&width=600",
+       "cap": "시조점 한정 히카리노 안미쓰 (공식)"
+      },
+      {
+       "src": "https://tokichi.jp/cdn/shop/files/shijo_top_202311_30.jpg?v=1701312801&width=600",
+       "cap": "우지 말차 (공식)"
+      }
      ]
     },
     {
@@ -8692,6 +8721,17 @@
      "at": [
       35.0047,
       135.7691
+     ],
+     "mu": "https://maccha-house.com/1174/",
+     "ph": [
+      {
+       "src": "https://maccha-house.com/wp-content/uploads/2024/11/9743afd397b181389ddf7f1947e97018.jpg",
+       "cap": "겨울 한정 말차 화이트초코 베리 라테 (공식)"
+      },
+      {
+       "src": "https://maccha-house.com/1174/wp-content/uploads/sites/2/2022/11/1outfile-e1667537269386.jpg",
+       "cap": "공식 사진"
+      }
      ]
     },
     {
@@ -8705,6 +8745,17 @@
      "at": [
       35.0037,
       135.7735
+     ],
+     "mu": "https://maccha-house.com/cr1363/",
+     "ph": [
+      {
+       "src": "https://maccha-house.com/wp-content/uploads/2024/11/9743afd397b181389ddf7f1947e97018.jpg",
+       "cap": "겨울 한정 말차 화이트초코 베리 라테 (공식)"
+      },
+      {
+       "src": "https://maccha-house.com/1174/wp-content/uploads/sites/2/2022/11/1outfile-e1667537269386.jpg",
+       "cap": "공식 사진"
+      }
      ]
     },
     {
@@ -8718,6 +8769,21 @@
      "at": [
       35.0035,
       135.7744
+     ],
+     "mu": "https://www.giontsujiri.co.jp/store/saryotsujiri-honten/",
+     "ph": [
+      {
+       "src": "https://www.giontsujiri.co.jp/assets/img/store/saryotsujiri-honten/mv_01_sp.jpg",
+       "cap": "공식 사진"
+      },
+      {
+       "src": "https://www.giontsujiri.co.jp/assets/img/store/saryotsujiri-honten/mv_02_sp.jpg",
+       "cap": "공식 사진"
+      },
+      {
+       "src": "https://www.giontsujiri.co.jp/assets/img/store/saryotsujiri-honten/mv_03_sp.jpg",
+       "cap": "공식 사진"
+      }
      ]
     },
     {
@@ -8748,7 +8814,22 @@
       35.0035,
       135.7744
      ],
-     "q": "祇園辻利 祇園本店"
+     "q": "祇園辻利 祇園本店",
+     "mu": "https://www.giontsujiri.co.jp/store/giontsujiri-honten/",
+     "ph": [
+      {
+       "src": "https://www.giontsujiri.co.jp/assets/img/store/giontsujiri-honten/mv_01_sp.jpg",
+       "cap": "공식 사진"
+      },
+      {
+       "src": "https://www.giontsujiri.co.jp/assets/img/store/giontsujiri-honten/mv_02_sp.jpg",
+       "cap": "공식 사진"
+      },
+      {
+       "src": "https://www.giontsujiri.co.jp/assets/img/store/giontsujiri-honten/mv_03_sp.jpg",
+       "cap": "공식 사진"
+      }
+     ]
     }
    ],
    "foodNote": "수요일이라 쉬는 곳: 기온 코모리, % 아라비카, 히츠지 도넛, 히키니쿠토코메, 기온 부부야(오차즈케)",
@@ -17070,7 +17151,22 @@
      "n": "HARBS 난바파크스점",
      "menu": "생과일 밀크레이프",
      "h": "영업시간 확인",
-     "q": "HARBS なんばパークス"
+     "q": "HARBS なんばパークス",
+     "ph": [
+      {
+       "src": "https://www.harbs.co.jp/wp/wp-content/uploads/2023/06/1cut_%E3%83%9F%E3%83%AB%E3%82%AF%E3%83%AC%E3%83%BC%E3%83%97.png",
+       "cap": "밀크레이프 (공식)"
+      },
+      {
+       "src": "https://www.harbs.co.jp/wp/wp-content/uploads/2023/03/1cut_%E3%82%B9%E3%83%88%E3%83%AD%E3%83%99%E3%83%AA%E3%83%BC%E3%82%B1%E3%83%BC%E3%82%AD.png",
+       "cap": "딸기 케이크 (공식)"
+      },
+      {
+       "src": "https://www.harbs.co.jp/wp/wp-content/uploads/2022/10/1cut_%E3%83%AC%E3%82%A2%E3%83%81%E3%83%BC%E3%82%BA%E3%82%B1%E3%83%BC%E3%82%AD.png",
+       "cap": "레어 치즈케이크 (공식)"
+      }
+     ],
+     "mu": "https://www.harbs.co.jp/menu_cake"
     },
     {
      "area": "난바 (간식 시간)",
@@ -17079,7 +17175,18 @@
      "menu": "갓 구운 치즈케이크",
      "h": "전에 꼭 가고 싶다고 한 곳",
      "q": "りくろーおじさんの店 なんば本店",
-     "to": 1
+     "to": 1,
+     "ph": [
+      {
+       "src": "https://www.rikuro.co.jp/wordpress/wp-content/uploads/2021/02/cheesecake_mainimg.jpg",
+       "cap": "갓 구운 치즈케이크 (공식)"
+      },
+      {
+       "src": "https://www.rikuro.co.jp/wordpress/wp-content/uploads/2023/09/1b203c5a6ba2e2b4f20f62d549627edf-310x120.png",
+       "cap": "토로~리 푸딩 (공식)"
+      }
+     ],
+     "mu": "https://www.rikuro.co.jp/cheesecake/"
     },
     {
      "area": "구로몬·도톤보리",
@@ -18742,7 +18849,22 @@
      "n": "HARBS 다이마루 우메다 6층",
      "menu": "생과일 밀크레이프 (앉아서 먹는 카페, 줄 길 수 있음)",
      "h": "영업시간 확인",
-     "q": "HARBS 大丸梅田店"
+     "q": "HARBS 大丸梅田店",
+     "ph": [
+      {
+       "src": "https://www.harbs.co.jp/wp/wp-content/uploads/2023/06/1cut_%E3%83%9F%E3%83%AB%E3%82%AF%E3%83%AC%E3%83%BC%E3%83%97.png",
+       "cap": "밀크레이프 (공식)"
+      },
+      {
+       "src": "https://www.harbs.co.jp/wp/wp-content/uploads/2023/03/1cut_%E3%82%B9%E3%83%88%E3%83%AD%E3%83%99%E3%83%AA%E3%83%BC%E3%82%B1%E3%83%BC%E3%82%AD.png",
+       "cap": "딸기 케이크 (공식)"
+      },
+      {
+       "src": "https://www.harbs.co.jp/wp/wp-content/uploads/2022/10/1cut_%E3%83%AC%E3%82%A2%E3%83%81%E3%83%BC%E3%82%BA%E3%82%B1%E3%83%BC%E3%82%AD.png",
+       "cap": "레어 치즈케이크 (공식)"
+      }
+     ],
+     "mu": "https://www.harbs.co.jp/menu_cake"
     },
     {
      "area": "우메다",
@@ -18758,7 +18880,22 @@
      "menu": "생과일 밀크레이프 포장",
      "h": "숙소에서 먹어도 돼요",
      "q": "HARBS 大丸梅田 B1",
-     "to": 1
+     "to": 1,
+     "ph": [
+      {
+       "src": "https://www.harbs.co.jp/wp/wp-content/uploads/2023/06/1cut_%E3%83%9F%E3%83%AB%E3%82%AF%E3%83%AC%E3%83%BC%E3%83%97.png",
+       "cap": "밀크레이프 (공식)"
+      },
+      {
+       "src": "https://www.harbs.co.jp/wp/wp-content/uploads/2023/03/1cut_%E3%82%B9%E3%83%88%E3%83%AD%E3%83%99%E3%83%AA%E3%83%BC%E3%82%B1%E3%83%BC%E3%82%AD.png",
+       "cap": "딸기 케이크 (공식)"
+      },
+      {
+       "src": "https://www.harbs.co.jp/wp/wp-content/uploads/2022/10/1cut_%E3%83%AC%E3%82%A2%E3%83%81%E3%83%BC%E3%82%BA%E3%82%B1%E3%83%BC%E3%82%AD.png",
+       "cap": "레어 치즈케이크 (공식)"
+      }
+     ],
+     "mu": "https://www.harbs.co.jp/menu_cake"
     }
    ],
    "route": [
@@ -21867,7 +22004,22 @@
      "menu": "도미 다시차즈케 ¥1,280 · 명란·다카나 ¥900",
      "h": "8:00–23:00 (LO 22:00)",
      "src": "https://byo.co.jp/dashichazuke-en/menu.html",
-     "q": "だし茶漬け えん エキマルシェ大阪"
+     "q": "だし茶漬け えん エキマルシェ大阪",
+     "mu": "https://byo.co.jp/dashichazuke-en/menu.html",
+     "ph": [
+      {
+       "src": "https://byo.co.jp/Portals/0/09dashichazuke/menuimg01.jpg",
+       "cap": "도미 다시차즈케 (공식)"
+      },
+      {
+       "src": "https://byo.co.jp/Portals/0/09dashichazuke/menuimg2306_01.jpg",
+       "cap": "명란·다카나 (공식)"
+      },
+      {
+       "src": "https://byo.co.jp/Portals/0/09dashichazuke/menuimg2507_01.jpg",
+       "cap": "시라스·매실 (공식)"
+      }
+     ]
     },
     {
      "area": "우메다 (점심 시간)",
@@ -21882,7 +22034,22 @@
      "n": "HARBS 다이마루 우메다 6층 / 한큐 산반가이점",
      "menu": "생과일 밀크레이프",
      "h": "영업시간 확인",
-     "q": "HARBS 大丸梅田店"
+     "q": "HARBS 大丸梅田店",
+     "ph": [
+      {
+       "src": "https://www.harbs.co.jp/wp/wp-content/uploads/2023/06/1cut_%E3%83%9F%E3%83%AB%E3%82%AF%E3%83%AC%E3%83%BC%E3%83%97.png",
+       "cap": "밀크레이프 (공식)"
+      },
+      {
+       "src": "https://www.harbs.co.jp/wp/wp-content/uploads/2023/03/1cut_%E3%82%B9%E3%83%88%E3%83%AD%E3%83%99%E3%83%AA%E3%83%BC%E3%82%B1%E3%83%BC%E3%82%AD.png",
+       "cap": "딸기 케이크 (공식)"
+      },
+      {
+       "src": "https://www.harbs.co.jp/wp/wp-content/uploads/2022/10/1cut_%E3%83%AC%E3%82%A2%E3%83%81%E3%83%BC%E3%82%BA%E3%82%B1%E3%83%BC%E3%82%AD.png",
+       "cap": "레어 치즈케이크 (공식)"
+      }
+     ],
+     "mu": "https://www.harbs.co.jp/menu_cake"
     },
     {
      "area": "우메다 (점심 시간)",
@@ -21892,7 +22059,8 @@
      "h": "11–20시. 12월분 우선 입장권 완매",
      "src": "https://chiikawabakery.jp/reservation/",
      "rsv": "우선 입장권 예약제 (12월분 완매)",
-     "q": "ちいかわベーカリー KITTE大阪"
+     "q": "ちいかわベーカリー KITTE大阪",
+     "mu": "https://chiikawabakery.jp/reservation/"
     },
     {
      "area": "우메다 (점심 시간)",
@@ -21900,7 +22068,22 @@
      "n": "551 호라이",
      "menu": "돼지만두(부타만)",
      "q": "551蓬莱 大阪駅",
-     "to": 1
+     "to": 1,
+     "ph": [
+      {
+       "src": "https://www.551horai.co.jp/asset/img/index/image/slide_1_pc.jpg",
+       "cap": "부타만 (공식)"
+      },
+      {
+       "src": "https://www.551horai.co.jp/asset/img/index/image/slide_3_pc.jpg",
+       "cap": "슈마이 (공식)"
+      },
+      {
+       "src": "https://www.551horai.co.jp/asset/img/index/image/slide_4_pc.jpg",
+       "cap": "새우 슈마이 (공식)"
+      }
+     ],
+     "mu": "https://www.551horai.co.jp/menu/butaman/"
     },
     {
      "area": "우메다 (점심 시간)",
