@@ -439,7 +439,13 @@
      "menu": "중화소바 ¥800 · 소바+볶음밥 ¥1,130",
      "h": "가게 안 11:00–14:30 LO, 부정기 휴무",
      "src": "https://www.nankinmachi.or.jp/shopguide/detail/29",
-     "q": "皇蘭 南京町"
+     "q": "皇蘭 南京町",
+     "ph": [
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/d40a2fcd658a918e5002d13dde7af3f5.jpg",
+       "cap": "난킨마치 상점가 공식 사진"
+      }
+     ]
     },
     {
      "area": "난킨마치 (간식 시간 · 레드록 줄이 길면 점심)",
@@ -448,7 +454,21 @@
      "menu": "된장 소스에 찍어 먹는 교자",
      "h": "11:45–15:00 LO, 월 휴무",
      "src": "https://www.nankinmachi.or.jp/shopguide/detail/20",
-     "q": "元祖ぎょうざ苑"
+     "q": "元祖ぎょうざ苑",
+     "ph": [
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/62b37db4b2af8fd4dd2915c9115f1f4e.jpeg",
+       "cap": "난킨마치 상점가 공식 사진"
+      },
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/mise1000%20-%20%E9%A0%83%E6%9C%AB%E5%BE%B9%EF%BC%88%E7%81%AF%E7%95%99%EF%BC%89.jpeg",
+       "cap": "난킨마치 상점가 공식 사진"
+      },
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/beef1000%20-%20%E9%A0%83%E6%9C%AB%E5%BE%B9%EF%BC%88%E7%81%AF%E7%95%99%EF%BC%89.jpeg",
+       "cap": "난킨마치 상점가 공식 사진"
+      }
+     ]
     },
     {
      "area": "난킨마치 (간식 시간 · 레드록 줄이 길면 점심)",
@@ -457,7 +477,21 @@
      "menu": "광둥요리 (공식 안내엔 대표 메뉴가 안 나와 있어요)",
      "h": "11:30–14:30 (LO 14:00), 월 휴무",
      "src": "https://www.nankinmachi.or.jp/shopguide/detail/42",
-     "q": "民生 南京町"
+     "q": "民生 南京町",
+     "ph": [
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/IMG_1547-1.jpg",
+       "cap": "난킨마치 상점가 공식 사진"
+      },
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/IMG_1339.jpg",
+       "cap": "난킨마치 상점가 공식 사진"
+      },
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/%E6%B0%91%E7%94%9F3.JPG",
+       "cap": "난킨마치 상점가 공식 사진"
+      }
+     ]
     },
     {
      "area": "난킨마치 (간식 시간 · 레드록 줄이 길면 점심)",
@@ -475,7 +509,21 @@
      "h": "10:00–18:30, 월 휴무, 현금만",
      "src": "https://www.nankinmachi.or.jp/shopguide/detail/13",
      "q": "老祥記",
-     "to": 1
+     "to": 1,
+     "ph": [
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/9dd7dd2af0835fe2e2b93c86485bb6c4.jpg",
+       "cap": "난킨마치 상점가 공식 사진"
+      },
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/99ac09a24a0bfac226a555385d307270.jpg",
+       "cap": "난킨마치 상점가 공식 사진"
+      },
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/36d457c1697eef728ece51f7d417e935.JPG",
+       "cap": "난킨마치 상점가 공식 사진"
+      }
+     ]
     },
     {
      "area": "난킨마치 (간식 시간 · 레드록 줄이 길면 점심)",
@@ -485,7 +533,13 @@
      "h": "11–19시",
      "src": "https://www.nankinmachi.or.jp/shopguide/detail/29",
      "q": "皇蘭 南京町",
-     "to": 1
+     "to": 1,
+     "ph": [
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/d40a2fcd658a918e5002d13dde7af3f5.jpg",
+       "cap": "난킨마치 상점가 공식 사진"
+      }
+     ]
     },
     {
      "area": "난킨마치 (간식 시간 · 레드록 줄이 길면 점심)",
@@ -494,7 +548,17 @@
      "menu": "야키쇼룽포(군만두식 소룡포)",
      "h": "11:00–18:00 LO, 부정기 휴무",
      "src": "https://www.nankinmachi.or.jp/shopguide/detail/27",
-     "q": "YUNYUN 南京町"
+     "q": "YUNYUN 南京町",
+     "ph": [
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/IZA_9814%20-%20YUN%20YUN.jpg",
+       "cap": "난킨마치 상점가 공식 사진"
+      },
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/YUNYUN-55%20-%20YUN%20YUN.jpg",
+       "cap": "난킨마치 상점가 공식 사진"
+      }
+     ]
     },
     {
      "area": "난킨마치 (간식 시간 · 레드록 줄이 길면 점심)",
@@ -504,7 +568,21 @@
      "h": "10:00–18:30, 연말연시만 휴무",
      "src": "https://www.nankinmachi.or.jp/shopguide/detail/44",
      "q": "エストローヤル 南京町",
-     "to": 1
+     "to": 1,
+     "ph": [
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/add5a4153a0144ccb7313de4cd4ac984.jpg",
+       "cap": "난킨마치 상점가 공식 사진"
+      },
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/estroyal_02.png",
+       "cap": "난킨마치 상점가 공식 사진"
+      },
+      {
+       "src": "https://www.nankinmachi.or.jp/storage/images/estroyal_03.jpg",
+       "cap": "난킨마치 상점가 공식 사진"
+      }
+     ]
     },
     {
      "area": "난킨마치 (간식 시간 · 레드록 줄이 길면 점심)",
@@ -530,7 +608,8 @@
      "menu": "핸드드립 ¥430~ · 코르타도 ¥480 · 더티 차이 라테 ¥500 · 크로크무슈 ¥550",
      "h": "화–금 7–21시, 월 휴무",
      "src": "https://www.roundpointcafe.com/",
-     "q": "ROUND POINT CAFE 神戸"
+     "q": "ROUND POINT CAFE 神戸",
+     "mu": "https://www.roundpointcafe.com/"
     },
     {
      "area": "사카에마치·모토마치 (카페 시간)",
@@ -539,7 +618,8 @@
      "menu": "원두 가게 · 테이크아웃 드립 커피 ¥450 (2022년 기준)",
      "h": "11–19시, 수 휴무",
      "src": "https://voiceofcoffee.com/",
-     "q": "VOICE of COFFEE 神戸"
+     "q": "VOICE of COFFEE 神戸",
+     "mu": "https://voiceofcoffee.com/"
     },
     {
      "area": "사카에마치·모토마치 (카페 시간)",
@@ -548,7 +628,8 @@
      "menu": "나키진 흑당 라테 ¥600 · 카눌레 드 리마 ¥380 (2022년 기준)",
      "h": "9–18시, 수 휴무",
      "src": "https://www.feel-kobe.jp/column/coffee_street_sakaemachi/",
-     "q": "Lima Coffee 神戸 栄町"
+     "q": "Lima Coffee 神戸 栄町",
+     "mu": "https://www.feel-kobe.jp/column/coffee_street_sakaemachi/"
     },
     {
      "area": "사카에마치·모토마치 (카페 시간)",
@@ -581,7 +662,17 @@
      "menu": "우지 말차 티라미수 · 말차 크레페 · 말차 라테",
      "h": "10:00–22:00 (LO 21:30)",
      "src": "https://maccha-house.com/1178/",
-     "q": "抹茶館 umieモザイク"
+     "q": "抹茶館 umieモザイク",
+     "ph": [
+      {
+       "src": "https://maccha-house.com/wp-content/uploads/2024/11/9743afd397b181389ddf7f1947e97018.jpg",
+       "cap": "겨울 한정 말차 화이트초코 베리 라테 (공식)"
+      },
+      {
+       "src": "https://maccha-house.com/1178/wp-content/uploads/sites/6/2023/01/%EF%BD%B8%EF%BE%9A%EF%BD%B0%EF%BE%8C%EF%BE%9F_%E3%81%BB%E3%81%86%E3%81%98%E8%8C%B6-%E5%88%87%E3%82%8A%E6%8A%9C%E3%81%8D.jpg",
+       "cap": "호지차 크레페 (공식)"
+      }
+     ]
     },
     {
      "area": "하버랜드 umie (간식 시간)",
@@ -608,7 +699,8 @@
      "menu": "도미 다시차즈케 ¥1,280 · 명란·다카나 ¥900 · 시라스·매실 ¥830",
      "h": "8:00–23:00 (LO 22:00), 예약 없음·회전 빠름",
      "src": "https://byo.co.jp/dashichazuke-en/menu.html",
-     "q": "だし茶漬け えん エキマルシェ大阪"
+     "q": "だし茶漬け えん エキマルシェ大阪",
+     "mu": "https://byo.co.jp/dashichazuke-en/menu.html"
     }
    ],
    "foodNote": "12/22(화)에 쉬는 곳: 파티스리 아키토, 몽플류, 베이커리 리키",
