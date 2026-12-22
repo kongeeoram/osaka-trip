@@ -320,7 +320,7 @@ function markRows() {
 }
 
 /* ---------- 날씨 (일본 기상청) ---------- */
-const WX = {}, OFFICE = { '2026-12-22': ['280000', '고베'], '2026-12-23': ['260000', '교토'] };
+const AMD = { '270000': '62078', '280000': '63518', '260000': '61286' }, WX = {}, OFFICE = { '2026-12-22': ['280000', '고베'], '2026-12-23': ['260000', '교토'] };
 const officeOf = d => OFFICE[d] || ['270000', '오사카'];
 const jmaUrl = o => `https://www.jma.go.jp/bosai/forecast/#area_type=offices&area_code=${o}`;
 function wxText(c) {
@@ -362,6 +362,16 @@ async function loadWx() {
       st[0].timeDefines.forEach((t, i) => { const o2 = out[day(t)] ||= {}; o2.code = st[0].areas[0].weatherCodes[i]; o2.jp = st[0].areas[0].weathers?.[i]; });
       st[1].timeDefines.forEach((t, i) => { const v = st[1].areas[0].pops[i]; if (v === '') return; const o2 = out[day(t)] ||= {}; o2.pops = [...(o2.pops || []), +v]; });
       Object.values(out).forEach(x => { if (x.pops) x.pop = String(Math.max(...x.pops)); });
+      const tp = st[2]?.areas?.[0], today = ymd(new Date()), mm = {};
+      if (tp) st[2].timeDefines.forEach((t, i) => { const v = tp.temps[i]; if (v === '' || v === undefined) return; const k = day(t), m = mm[k] ||= {}; if (t.slice(11, 13) === '09') m.max = v; else m.min = v; });
+      Object.entries(mm).forEach(([k, m]) => { const o2 = out[k] ||= {}; if (m.max !== undefined) o2.max = m.max; if (m.min !== undefined && !(k === today && m.min === m.max)) o2.min = m.min; });
+      if (out[today] && (out[today].min === '' || out[today].min === undefined) && AMD[o]) {
+        try {
+          const h = +kst(new Date()).toISOString().slice(11, 13), dd = today.replace(/-/g, ''); let lo;
+          for (let b = 0; b <= h; b += 3) { const p = await (await fetch(`https://www.jma.go.jp/bosai/amedas/data/point/${AMD[o]}/${dd}_${String(b).padStart(2, '0')}.json`)).json(); Object.values(p).forEach(v => { const x = v.temp?.[0]; if (typeof x === 'number' && (lo === undefined || x < lo)) lo = x; }); }
+          if (lo !== undefined) { out[today].min = String(lo); out[today].minObs = 1; }
+        } catch (e) { console.error(e); }
+      }
       WX[o] = { at: j[0].reportDatetime, d: out };
     } catch (e) { console.error(e); }
   }));
@@ -371,7 +381,8 @@ function wxCell(d, big) {
   const [o, city] = officeOf(d), w = WX[o]?.d[d];
   if (!WX[o]) return '<span class="small">날씨 불러오는 중…</span>';
   if (!w || !w.code) return `<span class="small">${city} 예보는 일주일 전부터 나와요</span>`;
-  const t = [w.min, w.max].some(x => x !== '' && x !== undefined) ? `${w.min || '–'}° / ${w.max || '–'}°` : '';
+  const has = x => x !== '' && x !== undefined && x !== null;
+  const t = has(w.min) || has(w.max) ? `최저 ${has(w.min) ? esc(w.min) + '°' + (w.minObs ? '(관측)' : '') : '–'} · 최고 ${has(w.max) ? esc(w.max) + '°' : '–'}` : '';
   return `<span class="wx${big ? ' big' : ''}">${wxIcon(w.code)}<span><b>${esc(city)} ${esc(wxText(w.code))}</b><small>${t}${w.pop !== '' && w.pop !== undefined ? ` · 비 올 확률 ${esc(w.pop)}%` : ''}</small></span></span>`;
 }
 
