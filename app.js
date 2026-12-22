@@ -186,6 +186,7 @@ function buildMap() {
   if (!window.maplibregl) { $('map').innerHTML = '<p style="padding:16px">지도를 불러오지 못했어요. 인터넷 연결을 확인하세요.</p>'; return; }
   map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [135.45, 34.75], zoom: 8, attributionControl: { compact: true }, localIdeographFontFamily: '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif' });
   map.on('dragstart', () => { follow = false; });
+  map.on('zoom', () => map.getContainer().classList.toggle('zin', map.getZoom() >= 16.3));
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
   map.on('zoom', () => $('map').classList.toggle('zin', map.getZoom() >= 13.5));
   map.on('error', e => { if (/tile|style|source/i.test(String(e?.error?.message || ''))) $('mapNote').hidden = false; });
@@ -220,8 +221,8 @@ function buildMap() {
       map.addLayer({ id: 'r' + k, type: 'line', source: 'r' + k, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': l.color, 'line-width': 5, 'line-opacity': .8 } });
     });
     map.addSource('food', { type: 'geojson', data: foodGeo() });
-    map.addLayer({ id: 'foodC', type: 'circle', source: 'food', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 5, 15, 9], 'circle-color': ['match', ['get', 'k'], '식당', '#e8590c', '#9c36b5'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
-    map.addLayer({ id: 'foodL', type: 'symbol', source: 'food', minzoom: 14, layout: { 'text-field': ['get', 's'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-offset': [0, 1], 'text-anchor': 'top', 'text-max-width': 8, 'text-allow-overlap': false }, paint: { 'text-color': ['match', ['get', 'k'], '식당', '#c2410c', '#862e9c'], 'text-halo-color': '#fff', 'text-halo-width': 1.8 } });
+    map.addLayer({ id: 'foodC', type: 'circle', source: 'food', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 6, 15, 11, 18, 14], 'circle-color': ['match', ['get', 'k'], '식당', '#e8590c', '#f06595'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+    map.addLayer({ id: 'foodL', type: 'symbol', source: 'food', minzoom: 13.5, layout: { 'text-field': ['get', 's'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'text-variable-anchor': ['top', 'bottom', 'right', 'left'], 'text-radial-offset': 1.1, 'text-justify': 'auto', 'text-max-width': 8, 'text-allow-overlap': true, 'text-ignore-placement': true }, paint: { 'text-color': ['match', ['get', 'k'], '식당', '#c2410c', '#c2255c'], 'text-halo-color': '#fff', 'text-halo-width': 1.8 } });
     map.on('click', 'foodC', e => { const p = e.features[0].properties, at = JSON.parse(p.at); popup(`<b>${esc(p.n)}</b><br><small>${esc(p.k === '식당' ? '식당 후보' : '카페·간식 후보')}${p.to === '1' ? ' · 테이크아웃만' : ''}${p.rsv === '1' ? ' · 예약 필요' : ''}</small>${p.menu ? '<br>' + esc(p.menu) : ''}${p.h ? '<br><small>' + esc(p.h) + '</small>' : ''}${p.mm ? '<br><small>' + esc(p.mm) + '</small>' : ''}<br><a href="${me ? walkTo(me, at, p.q) : gmap(p.q || p.n)}" target="_blank" rel="noopener">${me ? '여기서 걸어가는 길' : '구글 지도에서 열기'}</a>`).setLngLat(e.lngLat).addTo(map); });
     map.on('mouseenter', 'foodC', () => map.getCanvas().style.cursor = 'pointer');
     map.on('mouseleave', 'foodC', () => map.getCanvas().style.cursor = '');
@@ -448,7 +449,7 @@ let geoW = null, follow = false;
 function startGeo(fromMap) {
   if (!('geolocation' in navigator)) { $('geoState').textContent = '이 브라우저는 위치를 지원하지 않아요.'; toast('이 브라우저는 위치를 지원하지 않아요.'); return; }
   if (fromMap === true) follow = true;
-  if (geoW !== null) { if (me && map && follow) map.easeTo({ center: ll(me), zoom: Math.max(map.getZoom(), 16) }); return; }
+  if (geoW !== null) { if (me && map && follow) map.easeTo({ center: ll(me), zoom: Math.max(map.getZoom(), 17.3) }); return; }
   $('geoState').textContent = '위치 찾는 중…';
   if (fromMap === true) toast('내 위치 찾는 중… 위치 허용을 눌러 주세요');
   let first = true;
@@ -458,7 +459,7 @@ function startGeo(fromMap) {
     $('geoState').textContent = `등록 장소 ${allPlaces().length}곳 · 위치 켜짐 (정확도 약 ${Math.round(pos.coords.accuracy)}m)`;
     $('meBtn').classList.add('on');
     drawMe();
-    if (map && follow) map.easeTo(first ? { center: ll(me), zoom: Math.max(map.getZoom(), 16) } : { center: ll(me) });
+    if (map && follow) map.easeTo(first ? { center: ll(me), zoom: Math.max(map.getZoom(), 17.3) } : { center: ll(me) });
     first = false;
     renderNear();
   }, err => {

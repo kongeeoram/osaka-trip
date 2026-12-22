@@ -169,8 +169,8 @@ input[type=checkbox]{flex:none}
 .pin .pinb{position:absolute;left:0;top:0}
 .pin .lbl{position:absolute;left:30px;top:2px;white-space:nowrap;background:rgba(255,255,255,.94);box-shadow:0 1px 3px rgba(0,0,0,.25);font:600 12px/1.2 "IBM Plex Sans KR",sans-serif;color:#14213d;padding:2px 6px;border-radius:6px;display:none;pointer-events:none}
 #map.zin .pin .lbl{display:block}
-.me{position:relative;width:22px;height:22px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);z-index:5}
-.me i{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(26,115,232,.35);animation:mePulse 2s ease-out infinite;pointer-events:none}
+.me{position:relative;width:16px;height:16px;pointer-events:none;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);z-index:5}
+.me i{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:rgba(26,115,232,.35);animation:mePulse 2s ease-out infinite;pointer-events:none}
 @keyframes mePulse{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
 .maplibregl-marker:has(.me){z-index:5}
 #meBtn{font-weight:700}#meBtn.on{background:#1a73e8;color:#fff;border-color:#1a73e8}
@@ -244,4 +244,7 @@ html,body{overflow-x:clip}body{padding-bottom:96px}
 .pola video{display:block;width:100%;max-height:420px;object-fit:contain;background:#111}
 .chkb{display:inline-block;font-size:11px;font-weight:700;color:#b35c00;background:#fff3e0;border:1px solid #ffcc80;border-radius:999px;padding:1px 7px;margin-left:4px}
 .mapLeg .lfs,.mapLeg .lfc{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0003;vertical-align:-2px;margin-right:4px}
-.mapLeg .lfs{background:#e8590c}.mapLeg .lfc{background:#9c36b5}
+.mapLeg .lfs{background:#e8590c}.mapLeg .lfc{background:#f06595}
+#map.zin .pin{opacity:.45;transform-origin:bottom center}
+#map.zin .pin .lbl{display:none!important}
+#map.zin .pin .pinb{width:22px;height:22px}
