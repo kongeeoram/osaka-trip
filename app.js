@@ -518,7 +518,7 @@ function renderSpend() {
   $('spendH').textContent = sp.length ? `쓴 돈 ${both(tot, totW)}` : '쓴 돈';
   $('spendList').innerHTML = `<div class="spendGrid">${D.days.map(d => {
     const rows = sp.filter(x => x.d === d.d), sum = rows.reduce((a, x) => a + (+x.amt || 0), 0), sumW = rows.reduce((a, x) => a + (+x.won || 0), 0);
-    return `<details class="spDay"><summary><span class="spL" style="color:${d.color}">${esc(d.label)} ${esc(d.title)}</span><span class="spT">${rows.length ? both(sum, sumW) : '아직 없음'}</span><span class="spA" aria-hidden="true">▾</span></summary><div class="spIn">${rows.length ? `<ul class="plain">${rows.map(x => `<li><span>${esc(x.what)}</span><b>${x.won ? won(+x.won) : yen(+x.amt || 0)}</b></li>`).join('')}</ul>` : '<p class="small">아직 기록이 없어요</p>'}<p class="small">교통비 예상 4명 ${yen(dayFare(d))} · 1인 ${yen(dayFare(d) / 4)}</p></div></details>`;
+    return `<details class="spDay"><summary><span class="spL" style="color:${d.color}">${esc(d.label)} ${esc(d.title)}</span><span class="spT">${rows.length ? both(sum, sumW) : '아직 없음'}</span><span class="spA" aria-hidden="true">▾</span></summary><div class="spIn">${rows.length ? `<ul class="plain">${rows.map(x => `<li><span>${esc(x.what)}</span><b>${x.won ? won(+x.won) : yen(+x.amt || 0)}${x.krw ? `<small class="krw">카드 ${won(+x.krw)}</small>` : ''}</b></li>`).join('')}</ul>` : '<p class="small">아직 기록이 없어요</p>'}${rows.some(x => x.krw) ? `<p class="small">카드로 청구된 원화 ${won(rows.reduce((a, x) => a + (+x.krw || 0), 0))} (위 엔화에 포함, 따로 더하지 않음)</p>` : ''}<p class="small">교통비 예상 4명 ${yen(dayFare(d))} · 1인 ${yen(dayFare(d) / 4)}</p></div></details>`;
   }).join('')}</div><p class="total">지금까지 쓴 돈 <b>${both(tot, totW)}</b> · 엔화는 교통비 예상 포함 <b>${yen(tot + tf)}</b> (원화는 따로)</p>`;
 }
 
