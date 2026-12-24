@@ -644,12 +644,19 @@ async function logPhoto(img, again) {
     img.src = LOG.urls[u] = URL.createObjectURL(new Blob([p], { type: img.tagName === 'VIDEO' ? 'video/mp4' : 'image/jpeg' }));
   } catch (e) { if (!again) return logPhoto(img, true); img.alt = '사진을 열지 못했어요 · 눌러서 다시'; }
 }
-/* 사진은 화면 가까이 올 때만 풀고(휴대폰 메모리), 깨지면 한 번 더 받아 오기 */
-const logIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { logIO.unobserve(x.target); logPhoto(x.target); } }), { rootMargin: '800px 0px' }) : null;
+/* 사진은 한꺼번에 풀지 않고 3장씩 차례로(휴대폰 메모리), 화면 가까운 사진부터. 깨지면 한 번 더 받아 오기 */
+const logQ = []; let logRun = 0;
+function logPump() {
+  while (logRun < 3 && logQ.length) {
+    const el = logQ.shift(); if (!el.isConnected || el.src) continue;
+    logRun++; logPhoto(el).finally(() => { logRun--; logPump(); });
+  }
+}
+const logIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { logIO.unobserve(x.target); const i = logQ.indexOf(x.target); if (i > 0) { logQ.splice(i, 1); logQ.unshift(x.target); } logPump(); } }), { rootMargin: '600px 0px' }) : null;
 function logWatch(el) {
   el.addEventListener('error', () => { if (!el.dataset.re) { el.dataset.re = 1; logPhoto(el, true); } });
   el.addEventListener('click', () => { if (el.tagName === 'IMG' && !(el.complete && el.naturalWidth)) { el.dataset.re = ''; logPhoto(el, true); } });
-  logIO ? logIO.observe(el) : logPhoto(el);
+  logQ.push(el); if (logIO) logIO.observe(el);
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible' || !LOG.key) return;
@@ -672,7 +679,7 @@ function logRender() {
   <dl class="logNum">${cell('걸음 수', dd.steps ? (+dd.steps).toLocaleString() + '보' : no)}${cell('들른 곳', places + '곳')}${cell('먹는 데 쓴 돈', eatY ? y(eatY) : no)}${cell('교통비', [fareY ? y(fareY) : '', fareW ? w(fareW) : ''].filter(Boolean).join(' + ') || no)}${cell('쇼핑', buyY ? y(buyY) : no)}${cell('오늘 쓴 돈', [allY ? y(allY) : '', allW ? w(allW) : ''].filter(Boolean).join(' + ') || no)}</dl>
   ${es.length ? `<ol class="logList">${es.map(e => `<li class="${e.star ? 'star' : ''}"><div class="lt">${esc(e.time || '')}</div><div class="lc"><h4>${esc(e.place || '')}</h4>${(e.photos || []).length ? `<div class="pola">${e.photos.map((p, i) => `<figure style="--r:${[-2.2, 1.8, -1, 2.4][i % 4]}deg">${p.v ? `<video data-u="${esc(p.u)}" controls playsinline loop muted preload="metadata"></video>` : `<img data-u="${esc(p.u)}" decoding="async" alt="${esc(p.alt || '')}" style="${p.pos ? 'object-position:' + esc(p.pos) : ''}">`}<figcaption>${esc(p.alt || '')}</figcaption></figure>`).join('')}</div>` : ''}${e.text ? `<p class="ltx">${esc(e.text)}</p>` : ''}${(e.items || []).length ? `<ul class="litems">${e.items.map(i => `<li><span>${i.k === 'eat' ? '🍙' : i.k === 'fare' ? '🚌' : '🛍'} ${esc(i.n)}</span><b>${i.yen ? y(+i.yen) : i.won ? w(+i.won) : /포함/.test(i.n) ? '¥0' : no}</b></li>`).join('')}</ul>` : ''}${(e.quotes || []).map(q => `<p class="lq"><b>${esc(q.who)}</b> “${esc(q.t)}”</p>`).join('')}</div></li>`).join('')}</ol>` : '<p class="small">아직 이날 기록이 없어요. 사진과 한 줄을 Claude에게 보내 주세요.</p>'}
   <p class="small"><button type="button" id="logLockBtn" class="linkBtn">이 기기에서 다시 잠그기</button></p>`;
-  document.querySelectorAll('#logBody [data-u]').forEach(logWatch);
+  logQ.length = 0; document.querySelectorAll('#logBody [data-u]').forEach(logWatch); logPump();
 }
 async function logInit() {
   try { if (await logOpen()) { $('logLock').hidden = true; $('logBody').hidden = false; logRender(); } } catch (e) { localStorage.removeItem('ot.logk'); }
