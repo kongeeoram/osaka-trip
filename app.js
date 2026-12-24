@@ -633,10 +633,28 @@ async function logOpen(pw) {
   if (pw) { const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key)); localStorage.setItem('ot.logk', btoa(String.fromCharCode(...raw))); }
   return true;
 }
-async function logPhoto(img) {
-  const u = img.dataset.u; if (LOG.urls[u]) { img.src = LOG.urls[u]; return; }
-  try { const buf = new Uint8Array(await (await fetch(u)).arrayBuffer()); const p = await logDec(LOG.key, buf); img.src = LOG.urls[u] = URL.createObjectURL(new Blob([p], { type: img.tagName === 'VIDEO' ? 'video/mp4' : 'image/jpeg' })); } catch (e) { img.alt = '사진을 열지 못했어요'; }
+async function logPhoto(img, again) {
+  const u = img.dataset.u;
+  if (!again && LOG.urls[u]) { img.src = LOG.urls[u]; return; }
+  if (LOG.urls[u]) { try { URL.revokeObjectURL(LOG.urls[u]); } catch (e) {} delete LOG.urls[u]; }
+  try {
+    const r = await fetch(u + (again ? '?r=' + Date.now() : ''), again ? { cache: 'no-store' } : {});
+    if (!r.ok) throw new Error(r.status);
+    const buf = new Uint8Array(await r.arrayBuffer()); const p = await logDec(LOG.key, buf);
+    img.src = LOG.urls[u] = URL.createObjectURL(new Blob([p], { type: img.tagName === 'VIDEO' ? 'video/mp4' : 'image/jpeg' }));
+  } catch (e) { if (!again) return logPhoto(img, true); img.alt = '사진을 열지 못했어요 · 눌러서 다시'; }
 }
+/* 사진은 화면 가까이 올 때만 풀고(휴대폰 메모리), 깨지면 한 번 더 받아 오기 */
+const logIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { logIO.unobserve(x.target); logPhoto(x.target); } }), { rootMargin: '800px 0px' }) : null;
+function logWatch(el) {
+  el.addEventListener('error', () => { if (!el.dataset.re) { el.dataset.re = 1; logPhoto(el, true); } });
+  el.addEventListener('click', () => { if (el.tagName === 'IMG' && !(el.complete && el.naturalWidth)) { el.dataset.re = ''; logPhoto(el, true); } });
+  logIO ? logIO.observe(el) : logPhoto(el);
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !LOG.key) return;
+  document.querySelectorAll('#logBody img[data-u]').forEach(el => { if (el.src && el.complete && !el.naturalWidth) { el.dataset.re = ''; logPhoto(el, true); } });
+});
 function logRender() {
   const L = LOG.data, tk = e => e.day + (/^\d/.test(e.time || '') ? e.time : '99');
   const E = (L.entries || []).slice().sort((a, b) => tk(a).localeCompare(tk(b)));
@@ -652,9 +670,9 @@ function logRender() {
   $('logBody').innerHTML = `<div class="logChips">${days.map(d => `<button type="button" data-ld="${d}" aria-selected="${d === k}" style="--c:${col(d)}">${d.replace('12-', '12/')}${E.some(e => e.day === d) ? ' 📷' : ''}</button>`).join('')}</div>
   <h3 class="logT" style="--c:${col(k)}">${k.replace('12-', '12/')} · ${esc(title[k] || '')}</h3>
   <dl class="logNum">${cell('걸음 수', dd.steps ? (+dd.steps).toLocaleString() + '보' : no)}${cell('들른 곳', places + '곳')}${cell('먹는 데 쓴 돈', eatY ? y(eatY) : no)}${cell('교통비', [fareY ? y(fareY) : '', fareW ? w(fareW) : ''].filter(Boolean).join(' + ') || no)}${cell('쇼핑', buyY ? y(buyY) : no)}${cell('오늘 쓴 돈', [allY ? y(allY) : '', allW ? w(allW) : ''].filter(Boolean).join(' + ') || no)}</dl>
-  ${es.length ? `<ol class="logList">${es.map(e => `<li class="${e.star ? 'star' : ''}"><div class="lt">${esc(e.time || '')}</div><div class="lc"><h4>${esc(e.place || '')}</h4>${(e.photos || []).length ? `<div class="pola">${e.photos.map((p, i) => `<figure style="--r:${[-2.2, 1.8, -1, 2.4][i % 4]}deg">${p.v ? `<video data-u="${esc(p.u)}" controls playsinline loop muted preload="metadata"></video>` : `<img data-u="${esc(p.u)}" alt="${esc(p.alt || '')}" style="${p.pos ? 'object-position:' + esc(p.pos) : ''}">`}<figcaption>${esc(p.alt || '')}</figcaption></figure>`).join('')}</div>` : ''}${e.text ? `<p class="ltx">${esc(e.text)}</p>` : ''}${(e.items || []).length ? `<ul class="litems">${e.items.map(i => `<li><span>${i.k === 'eat' ? '🍙' : i.k === 'fare' ? '🚌' : '🛍'} ${esc(i.n)}</span><b>${i.yen ? y(+i.yen) : i.won ? w(+i.won) : /포함/.test(i.n) ? '¥0' : no}</b></li>`).join('')}</ul>` : ''}${(e.quotes || []).map(q => `<p class="lq"><b>${esc(q.who)}</b> “${esc(q.t)}”</p>`).join('')}</div></li>`).join('')}</ol>` : '<p class="small">아직 이날 기록이 없어요. 사진과 한 줄을 Claude에게 보내 주세요.</p>'}
+  ${es.length ? `<ol class="logList">${es.map(e => `<li class="${e.star ? 'star' : ''}"><div class="lt">${esc(e.time || '')}</div><div class="lc"><h4>${esc(e.place || '')}</h4>${(e.photos || []).length ? `<div class="pola">${e.photos.map((p, i) => `<figure style="--r:${[-2.2, 1.8, -1, 2.4][i % 4]}deg">${p.v ? `<video data-u="${esc(p.u)}" controls playsinline loop muted preload="metadata"></video>` : `<img data-u="${esc(p.u)}" decoding="async" alt="${esc(p.alt || '')}" style="${p.pos ? 'object-position:' + esc(p.pos) : ''}">`}<figcaption>${esc(p.alt || '')}</figcaption></figure>`).join('')}</div>` : ''}${e.text ? `<p class="ltx">${esc(e.text)}</p>` : ''}${(e.items || []).length ? `<ul class="litems">${e.items.map(i => `<li><span>${i.k === 'eat' ? '🍙' : i.k === 'fare' ? '🚌' : '🛍'} ${esc(i.n)}</span><b>${i.yen ? y(+i.yen) : i.won ? w(+i.won) : /포함/.test(i.n) ? '¥0' : no}</b></li>`).join('')}</ul>` : ''}${(e.quotes || []).map(q => `<p class="lq"><b>${esc(q.who)}</b> “${esc(q.t)}”</p>`).join('')}</div></li>`).join('')}</ol>` : '<p class="small">아직 이날 기록이 없어요. 사진과 한 줄을 Claude에게 보내 주세요.</p>'}
   <p class="small"><button type="button" id="logLockBtn" class="linkBtn">이 기기에서 다시 잠그기</button></p>`;
-  document.querySelectorAll('#logBody [data-u]').forEach(logPhoto);
+  document.querySelectorAll('#logBody [data-u]').forEach(logWatch);
 }
 async function logInit() {
   try { if (await logOpen()) { $('logLock').hidden = true; $('logBody').hidden = false; logRender(); } } catch (e) { localStorage.removeItem('ot.logk'); }
