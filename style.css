@@ -252,3 +252,5 @@ html,body{overflow-x:clip}body{padding-bottom:96px}
 .tl li>*,.logList>li>*{min-width:0}.tl .m,.logList p,.logList li{overflow-wrap:anywhere}
 .logList>li{grid-template-columns:3.4em minmax(0,1fr)}
 html,body{overflow-x:hidden}@supports (overflow:clip){html,body{overflow-x:clip}}
+
+.tfY{display:inline-block;margin-left:6px;font-size:12px;font-weight:800;color:#fff;background:#2b8a3e;border-radius:6px;padding:1px 8px;vertical-align:1px}.tfN{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;color:#666;background:#eee;border:1px solid #ccc;border-radius:6px;padding:0 6px;vertical-align:1px}
