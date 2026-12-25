@@ -184,7 +184,7 @@ function circlePoly(c, r) {
 }
 function buildMap() {
   if (!window.maplibregl) { $('map').innerHTML = '<p style="padding:16px">지도를 불러오지 못했어요. 인터넷 연결을 확인하세요.</p>'; return; }
-  map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [135.45, 34.75], zoom: 8, attributionControl: { compact: true }, localIdeographFontFamily: '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif' });
+  map = new maplibregl.Map({ container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [135.45, 34.75], zoom: 8, attributionControl: { compact: true }, localIdeographFontFamily: '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif' }); window.tripMap = map;
   map.on('dragstart', () => { follow = false; });
   map.on('zoom', () => map.getContainer().classList.toggle('zin', map.getZoom() >= 16.3));
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
@@ -217,6 +217,10 @@ function buildMap() {
       map.addSource('t' + k, { type: 'geojson', data: tfc });
       map.addLayer({ id: 't' + k, type: 'line', source: 't' + k, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['match', ['get', 'm'], 'bus', '#b07d00', '#2b2f36'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 4, 15, 8] } });
       map.addLayer({ id: 'tw' + k, type: 'line', source: 't' + k, layout: { 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'm'], 'bus', '#ffd43b', '#ffffff'], 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.6, 15, 3.5], 'line-dasharray': [3, 3] } });
+      map.addSource('s' + k, { type: 'geojson', data: { type: 'FeatureCollection', features: (day.streets || []).map(x => ({ type: 'Feature', properties: { n: x.n }, geometry: { type: 'LineString', coordinates: x.c } })) } });
+      map.addLayer({ id: 'sc' + k, type: 'line', source: 's' + k, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 6, 17, 14] } });
+      map.addLayer({ id: 's' + k, type: 'line', source: 's' + k, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#9c36b5', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 3.5, 17, 9] } });
+      map.addLayer({ id: 'sl' + k, type: 'symbol', source: 's' + k, minzoom: 14, layout: { 'symbol-placement': 'line', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': 13, 'symbol-spacing': 260 }, paint: { 'text-color': '#862e9c', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
       map.addSource('r' + k, { type: 'geojson', data: fc('walk') });
       map.addLayer({ id: 'r' + k, type: 'line', source: 'r' + k, layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': l.color, 'line-width': 5, 'line-opacity': .8 } });
     });
@@ -251,7 +255,7 @@ function showDay(k) {
   Object.entries(layers).forEach(([d, l]) => {
     const on = k === 'all' || k === d;
     l.mk.forEach(m => on ? m.addTo(map) : m.remove());
-    if (styleReady) ['r', 't', 'tw'].forEach(x => map.setLayoutProperty(x + d, 'visibility', on ? 'visible' : 'none'));
+    if (styleReady) ['r', 't', 'tw', 'sc', 's', 'sl'].forEach(x => map.setLayoutProperty(x + d, 'visibility', on ? 'visible' : 'none'));
   });
   if (styleReady && map.getSource('food')) map.getSource('food').setData(foodGeo(k));
   const pts = k === 'all' ? Object.values(layers).flatMap(l => l.pts) : layers[k].fit;
