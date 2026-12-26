@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Pen+Script&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
-<link rel="stylesheet" href="style.css?v=20261226l">
+<link rel="stylesheet" href="style.css?v=20261226m">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -210,7 +210,7 @@
 <section class="band cost" id="cost">
   <div class="wrap">
     <h2 id="costH">교통비</h2>
-    <p class="small">4명 모두 어른 요금(아이 둘 다 일본 기준 중학생), ICOCA 기준. 인천 공항버스는 빼고, 일본 안 이동만 계산했어요. 구간별 요금과 공식 출처는 일정의 이동 칸에 있어요.</p>
+    <p class="small">교통비는 아래 「쓴 돈」 칸의 비밀번호로 열면 보여요.</p>
     <div id="costBars"></div>
   </div>
 </section>
@@ -218,8 +218,13 @@
 <section class="band spend" id="spend">
   <div class="wrap">
     <h2 id="spendH">쓴 돈</h2>
-    <p class="small">채팅에 「12/22 점심 3,200엔」처럼 알려 주시면 여기에 넣어 가족 모두 같은 내용을 봐요. 교통비 예상은 위 계산이에요.</p>
+    <div id="monLock" class="logLock">
+      <p>쓴 돈·비용 정리·교통비는 따로 잠겨 있어요. 돈 내역 비밀번호를 넣어 주세요.</p>
+      <form id="monForm" autocomplete="off"><input id="monPw" type="password" inputmode="numeric" placeholder="비밀번호" aria-label="돈 내역 비밀번호"><button type="submit">열기</button></form>
+      <p id="monErr" class="small" role="alert"></p>
+    </div>
     <div id="spendList"></div>
+    <p><button type="button" id="monLockBtn" class="small" hidden>🔒 돈 내역 다시 잠그기</button></p>
     <p class="small">📷 <a href="#log">우리 가족 여행 기록 보기</a> (가족 비밀번호)</p>
   </div>
 </section>
@@ -235,6 +240,6 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
-<script src="app.js?v=20261226l"></script>
+<script src="app.js?v=20261226m"></script>
 </body>
 </html>

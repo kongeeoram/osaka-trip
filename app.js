@@ -6,6 +6,7 @@ const WD = ['일','월','화','수','목','금','토'];
 const kst = d => new Date(d.getTime() + 9 * 3600e3);
 const fmt = d => { const k = kst(d); return `${k.getUTCMonth()+1}/${k.getUTCDate()}(${WD[k.getUTCDay()]}) ${String(k.getUTCHours()).padStart(2,'0')}:${String(k.getUTCMinutes()).padStart(2,'0')}`; };
 const ymd = d => { const k = kst(d); return `${k.getUTCFullYear()}-${String(k.getUTCMonth()+1).padStart(2,'0')}-${String(k.getUTCDate()).padStart(2,'0')}`; };
+const MON = { on: false, orig: null };
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const gmap = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
@@ -277,7 +278,7 @@ function select(k) {
   const days = k === 'all' ? D.days : D.days.filter(d => d.d === k);
   $('dayList').innerHTML = days.map(d => {
     let n = 0; const seen = new Set();
-    return `<div class="day"><h3 style="color:${d.color}">${esc(d.label)} · ${esc(d.title)}</h3><p class="sub">${esc(d.sub)} <span class="small">(세부 초안)</span><br><span class="fare">이날 교통비 4명 ${yen(dayFare(d))} · 1인 ${yen(dayFare(d) / 4)}</span></p><ol class="tl">${d.items.map(it => {
+    return `<div class="day"><h3 style="color:${d.color}">${esc(d.label)} · ${esc(d.title)}</h3><p class="sub">${esc(d.sub)} <span class="small">(세부 초안)</span>${MON.on ? `<br><span class="fare">이날 교통비 4명 ${yen(dayFare(d))} · 1인 ${yen(dayFare(d) / 4)}</span>` : ''}</p><ol class="tl">${d.items.map(it => {
       if (it.mv) { const m = it.mv; return `<li class="mv ${m.by}${m.alt ? ' alt' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.tl || it.t)}</span><div>${m.was ? `<div class="was">원래 계획: <s>${esc(m.was)}</s></div>` : ''}<div class="line">${m.real ? '<span class="realb">실제로 간 길</span>' : ''}<span class="by">${({ train: '전철', subway: '지하철', bus: '버스', tram: '노면전차', walk: '도보', taxi: '택시', car: '자동차' })[m.by] || ''}</span>${esc(m.line)}</div><div class="ft">${esc(m.from)} → ${esc(m.to)}</div><div class="m">${esc(m.min)}${m.fare ? ` · 1인 ${yen(m.fare)} × 4명 = <b>${yen(m.fare * 4)}</b>` : ''}${m.note ? ' · ' + esc(m.note) : ''}${m.src ? ` · <a href="${esc(m.src)}" target="_blank" rel="noopener">공식 요금</a>` : ''}${m.tt ? ` · <a href="${esc(m.tt)}" target="_blank" rel="noopener">공식 시간표</a>` : ''}</div>${m.tlist ? `<div class="ttbox"><b>🕒 ${esc(m.tlist[0])}</b><ul>${m.tlist.slice(1).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}${m.steps ? `<ol class="wsteps">${m.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.links ? `<div class="m">${m.links.map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t || x.n)}</a>`).join(' · ')}</div>` : ''}${m.zoom ? `<button type="button" class="zoomBtn" data-zoom="${esc(JSON.stringify(m.zoom))}" data-day="${d.d}">🗺 지도에서 이 길 크게 보기</button>` : ''}</div></li>`; }
       let num = '';
       if (it.at && !seen.has(it.at.join())) { seen.add(it.at.join()); n++; num = `<span class="num" style="background:${d.color};display:inline-grid;width:20px;height:20px;font-size:11px;border-width:1px;margin-right:6px;vertical-align:-3px">${n}</span>`; }
@@ -396,11 +397,11 @@ function renderOv() {
   const by = { train: '전철', subway: '지하철', bus: '버스', tram: '노면전차' };
   $('ovBody').innerHTML = D.days.map(d => {
     const stars = d.items.filter(i => i.star).map(i => esc(i.p.replace(/ \(.*\)/, ''))).join(', ');
-    const mv = [...new Set(d.items.filter(i => i.mv && i.mv.fare).map(i => i.mv.line.replace(/ \(.*\)/, '').replace(/^방법 [①②③] /, '').replace(/ (신쾌속|쾌속)$/, '')))].map(esc).join(', ');
-    return `<tr data-k="${d.d}" style="--c:${d.color}"><td><b>${esc(d.label)}</b></td><td><b class="where">${esc(d.title)}</b></td><td>${stars}</td><td>${mv}</td><td>${wxCell(d.d)}</td><td class="num2">${yen(dayFare(d))}<br><small>1인 ${yen(dayFare(d) / 4)}</small></td></tr>`;
+    const mv = [...new Set(d.items.filter(i => i.mv && !i.mv.alt && i.mv.by !== 'walk').map(i => i.mv.line.replace(/ \(.*\)/, '').replace(/^방법 [①②③] /, '').replace(/ (신쾌속|쾌속)$/, '')))].map(esc).join(', ');
+    return `<tr data-k="${d.d}" style="--c:${d.color}"><td><b>${esc(d.label)}</b></td><td><b class="where">${esc(d.title)}</b></td><td>${stars}</td><td>${mv}</td><td>${wxCell(d.d)}</td><td class="num2">${MON.on ? `${yen(dayFare(d))}<br><small>1인 ${yen(dayFare(d) / 4)}</small>` : '🔒'}</td></tr>`;
   }).join('');
   const tf = D.days.reduce((a, d) => a + dayFare(d), 0), left = D.todos.filter(t => t.by !== 'claude' && !done[t.id]).length;
-  $('ovFoot').textContent = `숙소 4박 히가시우메다 · 가는 편 KE729 12/22 07:20 · 오는 편 KE2122 12/26 20:20 · 교통비 합계 ${yen(tf)} · 남은 할 일 ${left}개 · 줄을 누르면 그날 탭이 열려요`;
+  $('ovFoot').textContent = `숙소 4박 히가시우메다 · 가는 편 KE729 12/22 07:20 · 오는 편 KE2122 12/26 20:20 · ${MON.on ? `교통비 합계 ${yen(tf)} · ` : ''}남은 할 일 ${left}개 · 줄을 누르면 그날 탭이 열려요`;
 }
 $('ovBody').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (tr && D) { select(tr.dataset.k); $('plan').scrollIntoView(); } });
 
@@ -511,6 +512,7 @@ const yen = n => '¥' + Math.round(n).toLocaleString('ko-KR');
 const legs = d => d.items.filter(i => i.mv && i.mv.fare && !i.mv.alt);
 const dayFare = d => legs(d).reduce((a, i) => a + i.mv.fare, 0) * 4;
 function renderCost() {
+  if (!MON.on) { $('costH').textContent = '교통비 🔒'; $('costBars').innerHTML = ''; return; }
   const tot = D.days.reduce((a, d) => a + dayFare(d), 0), max = Math.max(...D.days.map(dayFare));
   $('costH').textContent = `교통비 4명 ${yen(tot)} · 1인 ${yen(tot / 4)}`;
   $('costBars').innerHTML = D.days.map(d => `<div class="bar"><span>${esc(d.label.slice(0, 5))}</span><div class="b" style="width:${dayFare(d) / max * 100}%;background:${d.color}"></div><span class="v">${yen(dayFare(d))}<small>1인 ${yen(dayFare(d) / 4)}</small></span><span class="x">${legs(d).map(i => esc(i.mv.line.replace(/ \(.*\)/, '')) + ' ' + yen(i.mv.fare)).join(' · ')}</span></div>`).join('');
@@ -523,6 +525,8 @@ function spendSummary(sp, both, won) {
   return `<div class="spSum"><h3>여행 전체 비용 정리</h3><p>전체 <b>${both(...all)}</b> · 약 ${krw(...all).toLocaleString()}만 원</p><p>쇼핑 ${both(sY(shop), sW(shop))} · 약 ${krw(sY(shop), sW(shop)).toLocaleString()}만 원 <small>(아이들 쇼핑 지원금 포함)</small></p><p>쇼핑을 뺀 여행 비용 <b>${both(ry, rw)}</b> · 약 ${krw(ry, rw).toLocaleString()}만 원 (1인 약 ${Math.round(krw(ry, rw) / 4).toLocaleString()}만 원)</p><ul class="plain">${L.map(([k, n]) => { const r = cat(k); return r.length ? `<li><span>${n}</span><b>${both(sY(r), sW(r))}</b></li>` : ''; }).join('')}</ul><p class="small">원화 환산은 12/26 카드 청구 환율(3,600엔 = 29,796원)로 계산한 어림값이에요. 면세 환급 전 금액이에요.</p></div>`;
 }
 function renderSpend() {
+  $('monLock').hidden = MON.on; $('monLockBtn').hidden = !MON.on;
+  if (!MON.on) { $('spendH').textContent = '쓴 돈 🔒'; $('spendList').innerHTML = ''; return; }
   const sp = D.spend || [], tf = D.days.reduce((a, d) => a + dayFare(d), 0);
   const tot = sp.reduce((a, x) => a + (+x.amt || 0), 0), totW = sp.reduce((a, x) => a + (+x.won || 0), 0);
   const won = n => n.toLocaleString('ko-KR') + '원';
@@ -567,6 +571,7 @@ function init(data) {
   $('checkList').innerHTML = D.checks.map(c => `<li>${esc(c.t)}${c.s ? `<p class="s">${esc(c.s)}</p>` : ''}${c.u ? `<p class="s"><a href="${esc(c.u)}" target="_blank" rel="noopener">공식 페이지</a></p>` : ''}</li>`).join('');
   $('cafeList').innerHTML = D.cafes.map(c => `<li>${esc(c)}</li>`).join('');
   try { renderCost(); renderSpend(); renderOv(); } catch (e) { console.error(e); }
+  setTimeout(monAuto, 0);
   loadWx();
   setInterval(loadWx, 3 * 3600e3);
   $('srcList').innerHTML = D.sources.map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a></li>`).join('');
@@ -706,6 +711,38 @@ $('logBody').addEventListener('click', e => {
   if (e.target.id === 'logLockBtn') { localStorage.removeItem('ot.logk'); LOG.key = LOG.data = null; $('logBody').hidden = true; $('logBody').innerHTML = ''; $('logLock').hidden = false; $('logPw').value = ''; }
 });
 logInit();
+
+/* ---------- 쓴 돈·교통비 (따로 비밀번호로 잠김, money.enc) ---------- */
+function monApply(m) {
+  D.spend = m.spend || [];
+  Object.entries(m.fare || {}).forEach(([k, v]) => { const [i, j] = k.split('.').map(Number); const it = D.days[i] && D.days[i].items[j]; if (it && it.mv) it.mv.fare = v; });
+  Object.entries(m.note || {}).forEach(([k, v]) => { const [i, j, o, f] = k.split('.'); const it = D.days[+i] && D.days[+i].items[+j]; if (it) (o === 'mv' ? it.mv : it)[f] = v; });
+  MON.on = true;
+}
+function monStrip() {
+  delete D.spend; D.days.forEach(d => d.items.forEach(it => { if (it.mv) delete it.mv.fare; }));
+  if (MON.orig) MON.orig.forEach(([it, o, f, v]) => { (o === 'mv' ? it.mv : it)[f] = v; });
+  MON.on = false;
+}
+function monRedraw() { const safe = f => { try { f(); } catch (e) { console.error(e); } }; safe(renderCost); safe(renderSpend); safe(renderOv); safe(() => select(sel)); }
+async function monOpen(pw) {
+  const meta = await (await fetch('money.enc?t=' + Date.now(), { cache: 'no-store' })).json();
+  let key;
+  if (pw) key = await logKey(pw, meta);
+  else { const s = localStorage.getItem('ot.monk'); if (!s) return false; key = await crypto.subtle.importKey('raw', b64(s), 'AES-GCM', true, ['decrypt']); }
+  const m = JSON.parse(new TextDecoder().decode(await logDec(key, b64(meta.ct))));
+  MON.orig = Object.keys(m.note || {}).map(k => { const [i, j, o, f] = k.split('.'); const it = D.days[+i].items[+j]; return [it, o, f, (o === 'mv' ? it.mv : it)[f]]; });
+  monApply(m);
+  if (pw) { const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key)); localStorage.setItem('ot.monk', btoa(String.fromCharCode(...raw))); }
+  return true;
+}
+$('monForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('monErr').textContent = '여는 중…';
+  try { await monOpen($('monPw').value.trim()); $('monErr').textContent = ''; monRedraw(); }
+  catch (er) { $('monErr').textContent = '비밀번호가 맞지 않아요.'; }
+});
+$('monLockBtn').addEventListener('click', () => { localStorage.removeItem('ot.monk'); monStrip(); $('monPw').value = ''; monRedraw(); });
+async function monAuto() { try { if (await monOpen()) monRedraw(); } catch (e) { localStorage.removeItem('ot.monk'); } }
 }
 
 
