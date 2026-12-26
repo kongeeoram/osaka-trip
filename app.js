@@ -278,7 +278,7 @@ function select(k) {
   const days = k === 'all' ? D.days : D.days.filter(d => d.d === k);
   $('dayList').innerHTML = days.map(d => {
     let n = 0; const seen = new Set();
-    return `<div class="day"><h3 style="color:${d.color}">${esc(d.label)} · ${esc(d.title)}</h3><p class="sub">${esc(d.sub)} <span class="small">(세부 초안)</span>${MON.on ? `<br><span class="fare">이날 교통비 4명 ${yen(dayFare(d))} · 1인 ${yen(dayFare(d) / 4)}</span>` : ''}</p><ol class="tl">${d.items.map(it => {
+    return `<div class="day"><h3 style="color:${d.color}">${esc(d.label)} · ${esc(d.title)}</h3><p class="sub">${esc(d.sub)} <span class="small">(실제로 다닌 길)</span>${MON.on ? `<br><span class="fare">이날 교통비 4명 ${yen(dayFare(d))} · 1인 ${yen(dayFare(d) / 4)}</span>` : ''}</p><ol class="tl">${d.items.map(it => {
       if (it.mv) { const m = it.mv; return `<li class="mv ${m.by}${m.alt ? ' alt' : ''}" data-at="${d.d}T${it.t}"><span class="t">${esc(it.tl || it.t)}</span><div>${m.was ? `<div class="was">원래 계획: <s>${esc(m.was)}</s></div>` : ''}<div class="line">${m.real ? '<span class="realb">실제로 간 길</span>' : ''}<span class="by">${({ train: '전철', subway: '지하철', bus: '버스', tram: '노면전차', walk: '도보', taxi: '택시', car: '자동차' })[m.by] || ''}</span>${esc(m.line)}</div><div class="ft">${esc(m.from)} → ${esc(m.to)}</div><div class="m">${esc(m.min)}${m.fare ? ` · 1인 ${yen(m.fare)} × 4명 = <b>${yen(m.fare * 4)}</b>` : ''}${m.note ? ' · ' + esc(m.note) : ''}${m.src ? ` · <a href="${esc(m.src)}" target="_blank" rel="noopener">공식 요금</a>` : ''}${m.tt ? ` · <a href="${esc(m.tt)}" target="_blank" rel="noopener">공식 시간표</a>` : ''}</div>${m.tlist ? `<div class="ttbox"><b>🕒 ${esc(m.tlist[0])}</b><ul>${m.tlist.slice(1).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}${m.steps ? `<ol class="wsteps">${m.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${m.links ? `<div class="m">${m.links.map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t || x.n)}</a>`).join(' · ')}</div>` : ''}${m.zoom ? `<button type="button" class="zoomBtn" data-zoom="${esc(JSON.stringify(m.zoom))}" data-day="${d.d}">🗺 지도에서 이 길 크게 보기</button>` : ''}</div></li>`; }
       let num = '';
       if (it.at && !seen.has(it.at.join())) { seen.add(it.at.join()); n++; num = `<span class="num" style="background:${d.color};display:inline-grid;width:20px;height:20px;font-size:11px;border-width:1px;margin-right:6px;vertical-align:-3px">${n}</span>`; }
@@ -398,17 +398,17 @@ function renderOv() {
   $('ovBody').innerHTML = D.days.map(d => {
     const stars = d.items.filter(i => i.star).map(i => esc(i.p.replace(/ \(.*\)/, ''))).join(', ');
     const mv = [...new Set(d.items.filter(i => i.mv && !i.mv.alt && i.mv.by !== 'walk').map(i => i.mv.line.replace(/ \(.*\)/, '').replace(/^방법 [①②③] /, '').replace(/ (신쾌속|쾌속)$/, '')))].map(esc).join(', ');
-    return `<tr data-k="${d.d}" style="--c:${d.color}"><td><b>${esc(d.label)}</b></td><td><b class="where">${esc(d.title)}</b></td><td>${stars}</td><td>${mv}</td><td>${wxCell(d.d)}</td><td class="num2">${MON.on ? `${yen(dayFare(d))}<br><small>1인 ${yen(dayFare(d) / 4)}</small>` : '🔒'}</td></tr>`;
+    return `<tr data-k="${d.d}" style="--c:${d.color}"><td><b>${esc(d.label)}</b></td><td><b class="where">${esc(d.title)}</b></td><td>${stars}</td><td>${mv}</td><td class="num2">${MON.on ? `${yen(dayFare(d))}<br><small>1인 ${yen(dayFare(d) / 4)}</small>` : '🔒'}</td></tr>`;
   }).join('');
   const tf = D.days.reduce((a, d) => a + dayFare(d), 0), left = D.todos.filter(t => t.by !== 'claude' && !done[t.id]).length;
-  $('ovFoot').textContent = `숙소 4박 히가시우메다 · 가는 편 KE729 12/22 07:20 · 오는 편 KE2122 12/26 20:20 · ${MON.on ? `교통비 합계 ${yen(tf)} · ` : ''}남은 할 일 ${left}개 · 줄을 누르면 그날 탭이 열려요`;
+  $('ovFoot').textContent = `숙소 4박 히가시우메다 · 가는 편 KE729 12/22 07:20 · 오는 편 KE2122 12/26 20:20 · ${MON.on ? `교통비 합계 ${yen(tf)} · ` : ''}줄을 누르면 그날 탭이 열려요`;
 }
 $('ovBody').addEventListener('click', e => { const tr = e.target.closest('tr[data-k]'); if (tr && D) { select(tr.dataset.k); $('plan').scrollIntoView(); } });
 
 /* ---------- 날짜 탭 패널 ---------- */
 function renderPanel(k) {
   const el = $('dayPanel');
-  if (k === 'all') { el.innerHTML = '<p class="small">날짜를 누르면 그날 미리 준비할 것, 챙길 것, 장소별로 살 것이 나와요. 여행 중에는 그날 탭이 자동으로 열려요.</p>'; return; }
+  if (k === 'all') { el.innerHTML = '<p class="small">날짜를 누르면 그날 실제로 다닌 길과 지도, 그날의 먹을 곳 후보가 나와요.</p>'; return; }
   const di = D.days.findIndex(d => d.d === k), d = D.days[di];
   const end = J(d.d + 'T23:59'), start = di ? J(D.days[di - 1].d + 'T23:59') : new Date(0);
   const prep = D.todos.filter(t => t.by !== 'claude' && J(t.due) > start && J(t.due) <= end).sort((a, b) => J(a.due) - J(b.due));
@@ -416,10 +416,7 @@ function renderPanel(k) {
   const w = WD[kst(J(d.d + 'T12:00')).getUTCDay()];
   const pts = layers[d.d] ? layers[d.d].fit : d.items.filter(i => i.at).map(i => i.at);
   const [wo] = officeOf(d.d);
-  el.innerHTML = `<div class="wxbar" style="--c:${d.color}">${wxCell(d.d, 1)}<a class="small" href="${jmaUrl(wo)}" target="_blank" rel="noopener">일본 기상청 예보${WX[wo] ? ' · ' + fmt(new Date(WX[wo].at)) + ' 발표' : ''}</a></div><div class="panel" style="--c:${d.color}">
-    <section><h3>미리 준비할 것</h3>${prep.length ? `<ul class="ticks">${prep.map(t => cb(t.id, esc(t.t), `<small>${fmt(J(t.due))}까지</small>`)).join('')}</ul>` : '<p class="small">없어요</p>'}</section>
-    <section><h3>이날 챙길 것</h3><ul class="ticks">${(d.bring || []).map((x, i) => cb(`b${di}-${i}`, esc(x))).join('')}</ul></section>
-    <section><h3>장소별로 살 것</h3>${(d.buy || []).map((g, j) => `<p class="at">${esc(g.at)}</p><ul class="ticks">${g.i.map((x, i) => cb(`y${di}-${j}-${i}`, itemHtml(x))).join('')}</ul>`).join('')}</section>
+  el.innerHTML = `<div class="panel" style="--c:${d.color}">
     ${foodHtml(d)}
   </div>`;
 }
@@ -715,8 +712,9 @@ logInit();
 /* ---------- 쓴 돈·교통비 (따로 비밀번호로 잠김, money.enc) ---------- */
 function monApply(m) {
   D.spend = m.spend || [];
-  Object.entries(m.fare || {}).forEach(([k, v]) => { const [i, j] = k.split('.').map(Number); const it = D.days[i] && D.days[i].items[j]; if (it && it.mv) it.mv.fare = v; });
-  Object.entries(m.note || {}).forEach(([k, v]) => { const [i, j, o, f] = k.split('.'); const it = D.days[+i] && D.days[+i].items[+j]; if (it) (o === 'mv' ? it.mv : it)[f] = v; });
+  const all = D.days.flatMap(d => d.items);
+  Object.entries(m.fare || {}).forEach(([k, v]) => { const it = all.find(x => x.mv && x.mv.id === k); if (it) it.mv.fare = v; });
+  Object.entries(m.note || {}).forEach(([k, v]) => { const [id, o, f] = k.split('.'); const it = all.find(x => x.id === id); if (it) (o === 'mv' ? it.mv : it)[f] = v; });
   MON.on = true;
 }
 function monStrip() {
@@ -731,7 +729,8 @@ async function monOpen(pw) {
   if (pw) key = await logKey(pw, meta);
   else { const s = localStorage.getItem('ot.monk'); if (!s) return false; key = await crypto.subtle.importKey('raw', b64(s), 'AES-GCM', true, ['decrypt']); }
   const m = JSON.parse(new TextDecoder().decode(await logDec(key, b64(meta.ct))));
-  MON.orig = Object.keys(m.note || {}).map(k => { const [i, j, o, f] = k.split('.'); const it = D.days[+i].items[+j]; return [it, o, f, (o === 'mv' ? it.mv : it)[f]]; });
+  const all = D.days.flatMap(d => d.items);
+  MON.orig = Object.keys(m.note || {}).map(k => { const [id, o, f] = k.split('.'); const it = all.find(x => x.id === id); return it ? [it, o, f, (o === 'mv' ? it.mv : it)[f]] : null; }).filter(Boolean);
   monApply(m);
   if (pw) { const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key)); localStorage.setItem('ot.monk', btoa(String.fromCharCode(...raw))); }
   return true;

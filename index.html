@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>오사카 가족여행 12/22–26</title>
+<title>오사카 가족여행 기록 12/22–26</title>
 <meta name="description" content="오사카·고베·교토 4박 5일 가족여행 일정, 지도, 할 일, 준비물, 체크리스트">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1f4fb4">
@@ -11,14 +11,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Pen+Script&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css">
-<link rel="stylesheet" href="style.css?v=20261226m">
+<link rel="stylesheet" href="style.css?v=20261226n">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
     <p class="kicker">4박 5일 · 우리 가족 4명</p>
-    <h1>오사카 가족여행<br>12/22–26</h1>
+    <h1>오사카 가족여행 기록<br>12/22–26</h1>
     <p class="dday"><span id="dday">&nbsp;</span></p>
     <ol class="route">
       <li data-k="2026-12-22" tabindex="0" role="button" style="--c:#d6336c"><b>12/22</b>고베</li><li data-k="2026-12-23" tabindex="0" role="button" style="--c:#1c7ed6"><b>12/23</b>교토</li><li data-k="2026-12-24" tabindex="0" role="button" style="--c:#2b8a3e"><b>12/24</b>미나미</li><li data-k="2026-12-25" tabindex="0" role="button" style="--c:#e8590c"><b>12/25</b>오사카</li><li data-k="2026-12-26" tabindex="0" role="button" style="--c:#7048e8"><b>12/26</b>집으로</li>
@@ -87,21 +87,21 @@
 </svg>
 </header>
 <div class="band info"><div class="wrap frame">
-  <p><b>큰 틀은 확정:</b> 12/22 고베, 12/23 교토 당일치기, 12/24–26 오사카. <b>세부 시간표는 아직 초안</b>이라 바뀔 수 있어요. 식당·디저트는 모두 후보예요.</p>
+  <p><b>여행을 마치고 실제로 다닌 길을 기록해 둔 페이지예요.</b> 12/22 고베, 12/23 교토, 12/24–26 오사카. 시각은 사진 찍은 시각 기준이고, 아직 모르는 건 「확인 중」으로 두었어요.</p>
   <p class="fl">가는 편 KE729 12/22 07:20 인천 → 09:15 간사이 · 오는 편 KE2122 12/26 20:20 간사이 → 22:25 김포 · 숙소 히가시우메다</p>
 </div></div>
 
 <nav class="scroll" id="nav">
-  <a href="#ov">한눈에</a><a href="#log">📷 여행 기록</a><a href="#now">지금 알림</a><a href="#plan">지도·일정</a><a href="#near">내 근처</a><a href="#todo">할 일</a><a href="#pack">준비물</a><a href="#check">체크할 것</a><a href="#shop">쇼핑·후보</a><a href="#cost">교통비·쓴 돈</a><a href="#src">출처</a>
+  <a href="#ov">한눈에</a><a href="#log">📷 여행 기록</a><a href="#plan">지도·일정</a><a href="#shop">후보 가게</a><a href="#cost">교통비·쓴 돈</a><a href="#src">출처</a>
 </nav>
 
 <main>
 <section class="band ov" id="ov">
   <div class="wrap">
     <h2>한눈에 보기</h2>
-    <table class="stack ovt"><thead><tr><th>날짜</th><th>어디</th><th>꼭 갈 곳</th><th>이동</th><th>날씨</th><th>교통비 (4명)</th></tr></thead><tbody id="ovBody"></tbody></table>
+    <table class="stack ovt"><thead><tr><th>날짜</th><th>어디</th><th>주요 장소</th><th>이동</th><th>교통비 (4명)</th></tr></thead><tbody id="ovBody"></tbody></table>
     <p class="small" id="ovFoot"></p>
-    <details class="fold" id="taxfree">
+    <details class="fold" id="taxfree" hidden>
       <summary>🧾 일본 면세(택스 프리) 받는 법 <small>누르면 펼쳐져요</small></summary>
       <div class="foldIn">
         <h4>출발 전 (인천에서)</h4>
@@ -133,7 +133,7 @@
   </div>
 </section>
 
-<section class="band now" id="now">
+<section class="band now" id="now" hidden>
   <div class="wrap">
     <h2>지금 알림</h2>
     <div id="nowList"></div>
@@ -147,7 +147,7 @@
 
 <section class="band plan" id="plan">
   <div class="wrap">
-    <h2>날짜별 탭: 준비·일정·지도</h2>
+    <h2>날짜별 탭: 실제로 다닌 길·지도</h2>
     <div class="chips" id="chips" role="tablist"></div>
     <div id="dayPanel"></div>
     <div class="planGrid">
@@ -160,7 +160,7 @@
   </div>
 </section>
 
-<section class="band near" id="near">
+<section class="band near" id="near" hidden>
   <div class="wrap">
     <h2>내 근처 500m 안의 등록 장소</h2>
     <p>일정 장소와 마이맵 카페·디저트 후보 57곳이 들어 있어요. 위치를 켜면 그중 500m 안에 있는 곳을 가까운 순으로 보여 주고, 새로 들어오면 알려 줘요. 위치는 이 휴대폰 안에서만 계산하고 어디에도 보내지 않아요.</p>
@@ -178,7 +178,7 @@
   </div>
 </section>
 
-<section class="band todo" id="todo">
+<section class="band todo" id="todo" hidden>
   <div class="wrap">
     <h2>해야 할 일</h2>
     <p class="small" id="todoCount"></p>
@@ -186,14 +186,14 @@
   </div>
 </section>
 
-<section class="band pack" id="pack">
+<section class="band pack" id="pack" hidden>
   <div class="wrap">
     <h2>준비물</h2>
     <div id="packList" class="packGrid"></div>
   </div>
 </section>
 
-<section class="band check" id="check">
+<section class="band check" id="check" hidden>
   <div class="wrap">
     <h2>체크할 것</h2>
     <ul id="checkList" class="checks"></ul>
@@ -201,9 +201,10 @@
 </section>
 
 <section class="band shop" id="shop">
-  <div class="wrap two">
-    <div><h2>꼭 살 것</h2><ul id="shopList" class="ticks"></ul></div>
-    <div><h2>카페·디저트 후보</h2><p class="small">동선에 맞으면 들르는 곳이에요. 일정에 고정하지 않아요.</p><ul id="cafeList" class="plain"></ul></div>
+  <div class="wrap">
+    <div hidden><h2>꼭 살 것</h2><ul id="shopList" class="ticks"></ul></div>
+    <h2>후보였던 가게</h2>
+    <details class="fold"><summary>☕ 카페·디저트 후보 목록 <small>누르면 펼쳐져요</small></summary><div class="foldIn"><p class="small">여행 전에 모아 둔 후보예요. 날짜별 먹을 곳 후보는 날짜 탭 안에 있어요.</p><ul id="cafeList" class="plain"></ul></div></details>
   </div>
 </section>
 
@@ -240,6 +241,6 @@
 
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
-<script src="app.js?v=20261226m"></script>
+<script src="app.js?v=20261226n"></script>
 </body>
 </html>
