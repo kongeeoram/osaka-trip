@@ -22011,13 +22011,6 @@
      "at": [
       34.705158,
       135.498424
-     ],
-     "src": "https://travel.willer.co.jp/willer-colle/16128/",
-     "links": [
-      {
-       "n": "히가시우메다역 로커 (공식)",
-       "u": "https://subway.osakametro.co.jp/news/news/other/20241009_higashi_umeda_lockers.php"
-      }
      ]
     },
     {
@@ -22116,6 +22109,12 @@
       "ta": [
        34.4337,
        135.232
+      ],
+      "links": [
+       {
+        "t": "📍 타는 곳(0번 승차장) 구글 지도",
+        "u": "https://www.google.com/maps/search/?api=1&query=34.70553781761485,135.49877088919607"
+       }
       ]
      }
     },
