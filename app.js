@@ -515,6 +515,13 @@ function renderCost() {
   $('costH').textContent = `교통비 4명 ${yen(tot)} · 1인 ${yen(tot / 4)}`;
   $('costBars').innerHTML = D.days.map(d => `<div class="bar"><span>${esc(d.label.slice(0, 5))}</span><div class="b" style="width:${dayFare(d) / max * 100}%;background:${d.color}"></div><span class="v">${yen(dayFare(d))}<small>1인 ${yen(dayFare(d) / 4)}</small></span><span class="x">${legs(d).map(i => esc(i.mv.line.replace(/ \(.*\)/, '')) + ' ' + yen(i.mv.fare)).join(' · ')}</span></div>`).join('');
 }
+function spendSummary(sp, both, won) {
+  const R = 29796 / 3600, cat = k => sp.filter(x => x.c === k), sY = r => r.reduce((a, x) => a + (+x.amt || 0), 0), sW = r => r.reduce((a, x) => a + (+x.won || 0), 0);
+  const krw = (y, w) => Math.round((y * R + w) / 10000);
+  const all = [sY(sp), sW(sp)], shop = cat('shop'), rest = sp.filter(x => x.c !== 'shop'), ry = sY(rest), rw = sW(rest);
+  const L = [['air', '항공권'], ['stay', '숙박비'], ['bus', '한국 공항 가는 심야버스'], ['food', '먹은 것 (식당·간식·편의점·슈퍼)'], ['fare', '일본 교통비 (ICOCA 충전·공항 리무진)'], ['ticket', '입장료'], ['etc', '코인로커·숙박세']];
+  return `<div class="spSum"><h3>여행 전체 비용 정리</h3><p>전체 <b>${both(...all)}</b> · 약 ${krw(...all).toLocaleString()}만 원</p><p>쇼핑 ${both(sY(shop), sW(shop))} · 약 ${krw(sY(shop), sW(shop)).toLocaleString()}만 원 <small>(아이들 쇼핑 지원금 포함)</small></p><p>쇼핑을 뺀 여행 비용 <b>${both(ry, rw)}</b> · 약 ${krw(ry, rw).toLocaleString()}만 원 (1인 약 ${Math.round(krw(ry, rw) / 4).toLocaleString()}만 원)</p><ul class="plain">${L.map(([k, n]) => { const r = cat(k); return r.length ? `<li><span>${n}</span><b>${both(sY(r), sW(r))}</b></li>` : ''; }).join('')}</ul><p class="small">원화 환산은 12/26 카드 청구 환율(3,600엔 = 29,796원)로 계산한 어림값이에요. 면세 환급 전 금액이에요.</p></div>`;
+}
 function renderSpend() {
   const sp = D.spend || [], tf = D.days.reduce((a, d) => a + dayFare(d), 0);
   const tot = sp.reduce((a, x) => a + (+x.amt || 0), 0), totW = sp.reduce((a, x) => a + (+x.won || 0), 0);
@@ -524,7 +531,7 @@ function renderSpend() {
   $('spendList').innerHTML = `<div class="spendGrid">${D.days.map(d => {
     const rows = sp.filter(x => x.d === d.d), sum = rows.reduce((a, x) => a + (+x.amt || 0), 0), sumW = rows.reduce((a, x) => a + (+x.won || 0), 0);
     return `<details class="spDay"><summary><span class="spL" style="color:${d.color}">${esc(d.label)} ${esc(d.title)}</span><span class="spT">${rows.length ? both(sum, sumW) : '아직 없음'}</span><span class="spA" aria-hidden="true">▾</span></summary><div class="spIn">${rows.length ? `<ul class="plain">${rows.map(x => `<li><span>${esc(x.what)}</span><b>${x.won ? won(+x.won) : yen(+x.amt || 0)}${x.krw ? `<small class="krw">카드 ${won(+x.krw)}</small>` : ''}</b></li>`).join('')}</ul>` : '<p class="small">아직 기록이 없어요</p>'}${rows.some(x => x.krw) ? `<p class="small">카드로 청구된 원화 ${won(rows.reduce((a, x) => a + (+x.krw || 0), 0))} (위 엔화에 포함, 따로 더하지 않음)</p>` : ''}<p class="small">교통비 예상 4명 ${yen(dayFare(d))} · 1인 ${yen(dayFare(d) / 4)}</p></div></details>`;
-  }).join('')}${(() => { const rows = sp.filter(x => x.d === 'pre'); return rows.length ? `<details class="spDay"><summary><span class="spL">여행 전에 낸 돈 (전체 비용)</span><span class="spT">${both(rows.reduce((a, x) => a + (+x.amt || 0), 0), rows.reduce((a, x) => a + (+x.won || 0), 0))}</span><span class="spA" aria-hidden="true">▾</span></summary><div class="spIn"><ul class="plain">${rows.map(x => `<li><span>${esc(x.what)}</span><b>${x.won ? won(+x.won) : yen(+x.amt || 0)}</b></li>`).join('')}</ul></div></details>` : ''; })()}</div><p class="total">지금까지 쓴 돈 <b>${both(tot, totW)}</b> · 엔화는 교통비 예상 포함 <b>${yen(tot + tf)}</b> (원화는 따로)</p>`;
+  }).join('')}${(() => { const rows = sp.filter(x => x.d === 'pre'); return rows.length ? `<details class="spDay"><summary><span class="spL">여행 전에 낸 돈 (전체 비용)</span><span class="spT">${both(rows.reduce((a, x) => a + (+x.amt || 0), 0), rows.reduce((a, x) => a + (+x.won || 0), 0))}</span><span class="spA" aria-hidden="true">▾</span></summary><div class="spIn"><ul class="plain">${rows.map(x => `<li><span>${esc(x.what)}</span><b>${x.won ? won(+x.won) : yen(+x.amt || 0)}</b></li>`).join('')}</ul></div></details>` : ''; })()}</div><p class="total">지금까지 쓴 돈 <b>${both(tot, totW)}</b> · 엔화는 교통비 예상 포함 <b>${yen(tot + tf)}</b> (원화는 따로)</p>${spendSummary(sp, both, won)}`;
 }
 
 /* ---------- 할 일·준비물·체크 ---------- */
